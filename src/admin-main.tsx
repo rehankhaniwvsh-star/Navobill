@@ -1,5 +1,6 @@
 import React, { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
+import { Analytics } from '@vercel/analytics/react';
 import AdminApp from './AdminApp';
 import './index.css';
 
@@ -80,6 +81,7 @@ if (container) {
       <AdminErrorBoundary>
         <AdminApp />
       </AdminErrorBoundary>
+      <Analytics />
     </StrictMode>
   );
 }
