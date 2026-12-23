@@ -15,18 +15,29 @@ import {
   InvoiceTemplateDefinition,
   WHAT_IS_NAVOBILL,
 } from '../../data/seoPages';
+import { INVOICE_TEMPLATE_STYLES } from '../../data/invoiceTemplateStyles';
+import { TemplateStyleMiniThumb } from '../TemplateStyleMiniThumb';
+import type { InvoiceTemplateStyle } from '../../types';
 
 interface TemplatesHubPageProps {
   onNavigate: (path: string) => void;
   onUseTemplate: (template: InvoiceTemplateDefinition) => void;
+  onUseTemplateStyle?: (style: InvoiceTemplateStyle, recommendedHex?: string) => void;
 }
 
 export const TemplatesHubPage: React.FC<TemplatesHubPageProps> = ({
   onNavigate,
   onUseTemplate,
+  onUseTemplateStyle,
 }) => {
   const [openFaqIdx, setOpenFaqIdx] = useState<number | null>(0);
+  const [styleFilter, setStyleFilter] = useState<'All' | 'Premium' | 'Essential'>('All');
   const meta = CORE_PAGES['/templates'];
+
+  const filteredStyles =
+    styleFilter === 'All'
+      ? INVOICE_TEMPLATE_STYLES
+      : INVOICE_TEMPLATE_STYLES.filter((s) => s.category === styleFilter);
 
   const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, path: string) => {
     e.preventDefault();
@@ -72,9 +83,122 @@ export const TemplatesHubPage: React.FC<TemplatesHubPageProps> = ({
         </div>
       </section>
 
-      {/* Reusable Templates Grid */}
+      {/* Premium Design Styles Showcase Gallery */}
+      <section className="px-5 sm:px-6 pt-12 sm:pt-14 pb-4">
+        <div className="max-w-6xl mx-auto space-y-6">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[var(--border)] pb-5">
+            <div className="space-y-1.5 max-w-2xl">
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-amber-700 dark:text-amber-400">
+                Design Styles Gallery · Ready for A4 PDF &amp; PNG
+              </p>
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--foreground)]">
+                Choose a Premium Invoice Style
+              </h2>
+              <p className="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
+                Pick between three distinct luxury editorial layouts — <strong className="text-[var(--foreground)]">Executive</strong>, <strong className="text-[var(--foreground)]">Editorial</strong>, and <strong className="text-[var(--foreground)]">Obsidian</strong> — or our three clean essentials. Every style exports pixel-accurately to PDF and PNG.
+              </p>
+            </div>
+
+            <div className="inline-flex items-center rounded-xl border border-[var(--border)] bg-[var(--card)] p-1 shrink-0 self-start sm:self-auto">
+              {(['All', 'Premium', 'Essential'] as const).map((tab) => {
+                const active = styleFilter === tab;
+                return (
+                  <button
+                    key={tab}
+                    type="button"
+                    onClick={() => setStyleFilter(tab)}
+                    className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                      active
+                        ? 'bg-[var(--foreground)] text-[var(--background)]'
+                        : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+                    }`}
+                  >
+                    {tab === 'All' ? 'All Styles (6)' : tab === 'Premium' ? 'Premium (3)' : 'Essential (3)'}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {filteredStyles.map((styleMeta) => (
+              <article
+                key={styleMeta.id}
+                className="group rounded-2xl border border-[var(--border)] bg-[var(--card)] p-5 flex flex-col justify-between gap-4 hover:border-[var(--foreground)]/30 hover:shadow-lg transition-all"
+              >
+                <div className="space-y-4">
+                  <div className="rounded-xl bg-[#F4F3EF] dark:bg-[#121218] p-4 border border-[var(--border)] transition-transform duration-200 group-hover:-translate-y-0.5">
+                    <TemplateStyleMiniThumb
+                      styleId={styleMeta.id}
+                      accentHex={styleMeta.recommendedHex}
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between gap-2">
+                      <h3 className="text-lg font-extrabold text-[var(--foreground)]">
+                        {styleMeta.label}
+                      </h3>
+                      <span
+                        className={`text-[10px] font-bold uppercase tracking-[0.14em] ${
+                          styleMeta.category === 'Premium'
+                            ? 'text-amber-700 dark:text-amber-400'
+                            : 'text-[var(--muted-foreground)]'
+                        }`}
+                      >
+                        {styleMeta.category}
+                      </span>
+                    </div>
+                    <p className="text-xs text-[var(--muted-foreground)] leading-relaxed">
+                      {styleMeta.tagline}
+                    </p>
+                    <p className="text-[11px] font-medium text-[var(--foreground)]/80 pt-0.5">
+                      Ideal for: {styleMeta.bestFor}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-between gap-3 pt-3 border-t border-[var(--border)]">
+                  <div className="flex items-center gap-2 text-[10.5px] font-mono text-[var(--muted-foreground)]">
+                    <span
+                      className="w-3.5 h-3.5 rounded-full border border-black/15 shrink-0"
+                      style={{ backgroundColor: styleMeta.recommendedHex }}
+                      aria-hidden="true"
+                    />
+                    <span>{styleMeta.recommendedHex}</span>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (onUseTemplateStyle) {
+                        onUseTemplateStyle(styleMeta.id, styleMeta.recommendedHex);
+                      } else {
+                        onNavigate(`/invoice-generator?style=${styleMeta.id}`);
+                      }
+                    }}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--foreground)] hover:opacity-90 text-[var(--background)] text-xs font-bold transition-opacity cursor-pointer whitespace-nowrap"
+                  >
+                    <span>Use This Style</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                </div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Reusable Industry Templates Grid */}
       <section className="px-5 sm:px-6 py-12 sm:py-16">
         <div className="max-w-6xl mx-auto">
+          <div className="mb-8 space-y-1.5">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-orange-600">
+              Pre-Filled Formats by Profession
+            </p>
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--foreground)]">
+              Ready-Made Industry Templates
+            </h2>
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {INVOICE_TEMPLATES.map((tpl) => {
               const sampleSubtotal = tpl.sampleInvoice.items.reduce(

@@ -161,9 +161,191 @@ const buildOffscreenInvoiceCanvas = async (
   if (invoice.businessPhone) senderSubLines.push(escapeHtml(invoice.businessPhone));
   if (invoice.businessWebsite) senderSubLines.push(escapeHtml(invoice.businessWebsite));
 
-  const headerBannerHtml =
-    templateStyle === 'Modern'
-      ? `
+  const isExec = templateStyle === 'Executive';
+  const isEdit = templateStyle === 'Editorial';
+  const isObs = templateStyle === 'Obsidian';
+
+  const headerBannerHtml = isExec
+    ? `
+      <div style="background: #0F172A; color: #FFFFFF; padding: 32px 40px; border-bottom: 3px solid ${primaryHex}; display: flex; justify-content: space-between; align-items: flex-start; gap: 24px;">
+        <div style="display: flex; align-items: flex-start; gap: 16px; max-width: 62%;">
+          ${
+            invoice.businessLogoUrl
+              ? `<div style="width: 52px; height: 52px; border-radius: 6px; background: #FFFFFF; padding: 4px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;">
+                  <img src="${invoice.businessLogoUrl}" alt="Logo" style="max-width: 100%; max-height: 100%; object-fit: contain; display: block;" />
+                 </div>`
+              : `<div style="width: 48px; height: 48px; border-radius: 6px; border: 1px solid ${primaryHex}; background: rgba(255,255,255,0.06); color: #FFFFFF; font-weight: 800; font-size: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                  ${logoLetter}
+                 </div>`
+          }
+          <div>
+            <h1 style="margin: 0; font-size: 22px; font-weight: 800; color: #FFFFFF; line-height: 1.2;">
+              ${escapeHtml(invoice.businessName || brandName)}
+            </h1>
+            ${
+              senderSubLines.length > 0
+                ? `<div style="margin-top: 5px; font-size: 11.5px; color: #CBD5E1; line-height: 1.5;">${senderSubLines.join(' • ')}</div>`
+                : ''
+            }
+            ${
+              invoice.gstNumber
+                ? `<div style="margin-top: 3px; font-size: 10.5px; font-family: 'IBM Plex Mono', monospace; color: #94A3B8;">GSTIN / TAX ID: ${escapeHtml(invoice.gstNumber)}</div>`
+                : ''
+            }
+            ${
+              invoice.businessAddress
+                ? `<div style="margin-top: 4px; font-size: 11px; color: #94A3B8; white-space: pre-line; line-height: 1.4;">${escapeHtml(invoice.businessAddress)}</div>`
+                : ''
+            }
+          </div>
+        </div>
+        <div style="text-align: right; flex-shrink: 0;">
+          <div style="font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.22em; color: ${primaryHex};">
+            TAX INVOICE
+          </div>
+          <div style="font-size: 21px; font-weight: 700; color: #FFFFFF; font-family: 'IBM Plex Mono', monospace; margin-top: 4px;">
+            ${escapeHtml(invoice.invoiceNumber)}
+          </div>
+          <div style="font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.14em; color: #94A3B8; margin-top: 5px;">
+            STATUS: <span style="color: #FFFFFF;">${statusUpper}</span>
+          </div>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); background: #F8FAFC; border-bottom: 1px solid #E2E8F0; font-size: 11.5px;">
+        <div style="padding: 12px 20px 12px 40px; border-right: 1px solid #E2E8F0;">
+          <div style="font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #94A3B8;">Issue Date</div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: #0F172A; margin-top: 2px;">${escapeHtml(invoice.issueDate || '—')}</div>
+        </div>
+        <div style="padding: 12px 20px; border-right: 1px solid #E2E8F0;">
+          <div style="font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #94A3B8;">Due Date</div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: #0F172A; margin-top: 2px;">${escapeHtml(invoice.dueDate || '—')}</div>
+        </div>
+        <div style="padding: 12px 20px; border-right: 1px solid #E2E8F0;">
+          <div style="font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #94A3B8;">${invoice.placeOfSupply ? 'Place of Supply' : 'Currency'}</div>
+          <div style="font-weight: 600; color: #0F172A; margin-top: 2px;">${escapeHtml(invoice.placeOfSupply || currencySymbol)}</div>
+        </div>
+        <div style="padding: 12px 40px 12px 20px; text-align: right;">
+          <div style="font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #94A3B8;">Total Amount</div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-weight: 800; color: #0F172A; margin-top: 2px;">${escapeHtml(currencySymbol)}${grandTotal.toLocaleString('en-IN')}</div>
+        </div>
+      </div>
+    `
+    : isEdit
+    ? `
+      <div style="padding: 38px 44px 26px 44px; background: #FAF7F2; border-bottom: 1px solid #D6CFC2;">
+        <div style="padding-bottom: 22px; border-bottom: 1px solid #D6CFC2; display: flex; justify-content: space-between; align-items: flex-end; gap: 24px;">
+          <div style="display: flex; align-items: flex-start; gap: 14px; max-width: 64%;">
+            ${
+              invoice.businessLogoUrl
+                ? `<div style="width: 48px; height: 48px; border-radius: 3px; background: #FFFFFF; border: 1px solid #E5DFD5; padding: 4px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;">
+                    <img src="${invoice.businessLogoUrl}" alt="Logo" style="max-width: 100%; max-height: 100%; object-fit: contain; display: block;" />
+                   </div>`
+                : ''
+            }
+            <div>
+              <h1 style="margin: 0; font-family: 'Lora', Georgia, serif; font-size: 26px; font-weight: 600; color: #1C1917; line-height: 1.15; letter-spacing: -0.01em;">
+                ${escapeHtml(invoice.businessName || brandName)}
+              </h1>
+              ${
+                senderSubLines.length > 0
+                  ? `<div style="margin-top: 6px; font-size: 11.5px; color: #78716C; line-height: 1.5;">${senderSubLines.join('  ·  ')}</div>`
+                  : ''
+              }
+              ${
+                invoice.gstNumber
+                  ? `<div style="margin-top: 3px; font-size: 10.5px; font-family: 'IBM Plex Mono', monospace; color: #78716C;">GST / Tax No: ${escapeHtml(invoice.gstNumber)}</div>`
+                  : ''
+              }
+              ${
+                invoice.businessAddress
+                  ? `<div style="margin-top: 4px; font-size: 11px; color: #78716C; white-space: pre-line; line-height: 1.4;">${escapeHtml(invoice.businessAddress)}</div>`
+                  : ''
+              }
+            </div>
+          </div>
+          <div style="text-align: right; flex-shrink: 0;">
+            <div style="font-family: 'Lora', Georgia, serif; font-style: italic; font-size: 32px; font-weight: 500; color: ${primaryHex}; line-height: 1;">
+              Invoice
+            </div>
+            <div style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.08em; color: #44403C; margin-top: 8px;">
+              NO. ${escapeHtml(invoice.invoiceNumber)}
+            </div>
+            <div style="font-size: 10px; text-transform: uppercase; letter-spacing: 0.18em; color: #78716C; margin-top: 4px;">
+              ${statusUpper}
+            </div>
+          </div>
+        </div>
+      </div>
+    `
+    : isObs
+    ? `
+      <div style="background: #111827; color: #FFFFFF; padding: 30px 40px; display: flex; justify-content: space-between; align-items: center; gap: 24px;">
+        <div style="display: flex; align-items: flex-start; gap: 15px; max-width: 58%;">
+          ${
+            invoice.businessLogoUrl
+              ? `<div style="width: 52px; height: 52px; border-radius: 10px; background: #FFFFFF; padding: 4px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; overflow: hidden;">
+                  <img src="${invoice.businessLogoUrl}" alt="Logo" style="max-width: 100%; max-height: 100%; object-fit: contain; display: block;" />
+                 </div>`
+              : `<div style="width: 48px; height: 48px; border-radius: 10px; background: ${primaryHex}; color: #FFFFFF; font-weight: 800; font-size: 20px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                  ${logoLetter}
+                 </div>`
+          }
+          <div>
+            <h1 style="margin: 0; font-size: 21px; font-weight: 800; color: #FFFFFF; line-height: 1.2;">
+              ${escapeHtml(invoice.businessName || brandName)}
+            </h1>
+            ${
+              senderSubLines.length > 0
+                ? `<div style="margin-top: 5px; font-size: 11px; color: #CBD5E1; line-height: 1.5;">${senderSubLines.join(' • ')}</div>`
+                : ''
+            }
+            ${
+              invoice.gstNumber
+                ? `<div style="margin-top: 3px; font-size: 10.5px; font-family: 'IBM Plex Mono', monospace; color: #94A3B8;">GST/VAT: ${escapeHtml(invoice.gstNumber)}</div>`
+                : ''
+            }
+            ${
+              invoice.businessAddress
+                ? `<div style="margin-top: 4px; font-size: 11px; color: #94A3B8; white-space: pre-line; line-height: 1.4;">${escapeHtml(invoice.businessAddress)}</div>`
+                : ''
+            }
+          </div>
+        </div>
+        <div style="background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.16); border-radius: 12px; padding: 14px 20px; text-align: right; min-width: 190px; flex-shrink: 0;">
+          <div style="font-size: 9.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.18em; color: #94A3B8;">
+            Amount Due
+          </div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-size: 24px; font-weight: 800; color: #FFFFFF; margin-top: 3px; line-height: 1.15;">
+            ${escapeHtml(currencySymbol)}${grandTotal.toLocaleString('en-IN')}
+          </div>
+          <div style="margin-top: 6px; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em;">
+            <span style="color: ${primaryHex};">${statusUpper}</span>
+            <span style="color: #475569; margin: 0 5px;">·</span>
+            <span style="font-family: 'IBM Plex Mono', monospace; color: #CBD5E1;">${escapeHtml(invoice.invoiceNumber)}</span>
+          </div>
+        </div>
+      </div>
+      <div style="display: grid; grid-template-columns: repeat(4, 1fr); background: #FFFFFF; border-bottom: 1px solid #E2E8F0; font-size: 11.5px;">
+        <div style="padding: 11px 20px 11px 40px; border-right: 1px solid #E2E8F0;">
+          <div style="font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #94A3B8;">Invoice No.</div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-weight: 700; color: #0F172A; margin-top: 2px;">${escapeHtml(invoice.invoiceNumber)}</div>
+        </div>
+        <div style="padding: 11px 20px; border-right: 1px solid #E2E8F0;">
+          <div style="font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #94A3B8;">Issue Date</div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: #0F172A; margin-top: 2px;">${escapeHtml(invoice.issueDate || '—')}</div>
+        </div>
+        <div style="padding: 11px 20px; border-right: 1px solid #E2E8F0;">
+          <div style="font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #94A3B8;">Due Date</div>
+          <div style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: #0F172A; margin-top: 2px;">${escapeHtml(invoice.dueDate || '—')}</div>
+        </div>
+        <div style="padding: 11px 40px 11px 20px; text-align: right;">
+          <div style="font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.12em; color: #94A3B8;">Status</div>
+          <div style="font-weight: 800; text-transform: uppercase; letter-spacing: 0.06em; color: ${statusColor}; margin-top: 2px;">${statusUpper}</div>
+        </div>
+      </div>
+    `
+    : templateStyle === 'Modern'
+    ? `
       <div style="background: ${primaryHex}; color: ${bannerTextColor}; padding: 32px 40px; display: flex; justify-content: space-between; align-items: flex-start; gap: 24px;">
         <div style="display: flex; align-items: flex-start; gap: 16px; max-width: 62%;">
           ${logoHtml}
@@ -204,7 +386,7 @@ const buildOffscreenInvoiceCanvas = async (
         </div>
       </div>
     `
-      : `
+    : `
       <div style="padding: 34px 40px 22px 40px; border-bottom: ${
         templateStyle === 'Classic' ? `2px solid ${primaryHex}` : '1px solid #E2E8F0'
       }; display: flex; justify-content: space-between; align-items: flex-start; gap: 24px;">
@@ -295,7 +477,7 @@ const buildOffscreenInvoiceCanvas = async (
 
   const amountInWordsHtml = invoice.showAmountInWords
     ? `
-      <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 10px 14px; margin-bottom: 16px;">
+      <div style="background: ${isEdit ? '#FAF7F2' : '#F8FAFC'}; border: 1px solid ${isEdit ? '#E5DFD5' : '#E2E8F0'}; border-radius: 8px; padding: 10px 14px; margin-bottom: 16px;">
         <div style="font-size: 9px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 2px;">
           Amount in Words
         </div>
@@ -316,18 +498,98 @@ const buildOffscreenInvoiceCanvas = async (
       bank.iban ||
       (allowUpiQr && bank.upiId));
 
+  const bodyPad = isEdit ? '30px 44px 26px 44px' : '28px 40px 24px 40px';
+  const billToLabelColor = isEdit ? '#78716C' : isExec || isObs ? '#64748B' : primaryHex;
+  const billToClientStyle = isEdit
+    ? `font-family: 'Lora', Georgia, serif; font-size: 17px; font-weight: 600; color: #1C1917; line-height: 1.3;`
+    : `font-size: 15.5px; font-weight: 700; color: #0F172A; line-height: 1.3;`;
+  const tableHeaderRowHtml = isExec
+    ? `<tr style="background: #0F172A; color: #FFFFFF; font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em;">
+        <th style="padding: 10px 8px 10px 12px; width: 36px;">#</th>
+        <th style="padding: 10px 10px;">DESCRIPTION</th>
+        ${hasHsnColumn ? `<th style="padding: 10px 10px; width: 92px;">HSN/SAC</th>` : ''}
+        <th style="padding: 10px 10px; text-align: center; width: 64px;">QTY</th>
+        <th style="padding: 10px 10px; text-align: right; width: 112px;">RATE</th>
+        <th style="padding: 10px 12px 10px 10px; text-align: right; width: 120px;">AMOUNT</th>
+      </tr>`
+    : isObs
+    ? `<tr style="background: #F1F5F9; color: #334155; font-size: 10px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.08em;">
+        <th style="padding: 10px 8px 10px 12px; width: 36px; border-radius: 6px 0 0 6px;">#</th>
+        <th style="padding: 10px 10px;">DESCRIPTION</th>
+        ${hasHsnColumn ? `<th style="padding: 10px 10px; width: 92px;">HSN/SAC</th>` : ''}
+        <th style="padding: 10px 10px; text-align: center; width: 64px;">QTY</th>
+        <th style="padding: 10px 10px; text-align: right; width: 112px;">RATE</th>
+        <th style="padding: 10px 12px 10px 10px; text-align: right; width: 120px; border-radius: 0 6px 6px 0;">AMOUNT</th>
+      </tr>`
+    : isEdit
+    ? `<tr style="border-top: 1px solid #D6CFC2; border-bottom: 1px solid #D6CFC2; font-size: 10px; font-weight: 600; color: #78716C; text-transform: uppercase; letter-spacing: 0.14em;">
+        <th style="padding: 10px 8px 10px 0; width: 32px;">#</th>
+        <th style="padding: 10px 10px;">Description</th>
+        ${hasHsnColumn ? `<th style="padding: 10px 10px; width: 92px;">HSN/SAC</th>` : ''}
+        <th style="padding: 10px 10px; text-align: center; width: 64px;">Qty</th>
+        <th style="padding: 10px 10px; text-align: right; width: 112px;">Rate</th>
+        <th style="padding: 10px 0 10px 10px; text-align: right; width: 120px;">Amount</th>
+      </tr>`
+    : `<tr style="border-bottom: 2px solid ${primaryHex}; font-size: 10px; font-weight: 800; color: ${primaryHex}; text-transform: uppercase; letter-spacing: 0.06em;">
+        <th style="padding: 10px 8px 10px 0; width: 32px;">#</th>
+        <th style="padding: 10px 10px;">DESCRIPTION</th>
+        ${hasHsnColumn ? `<th style="padding: 10px 10px; width: 92px;">HSN/SAC</th>` : ''}
+        <th style="padding: 10px 10px; text-align: center; width: 64px;">QTY</th>
+        <th style="padding: 10px 10px; text-align: right; width: 112px;">RATE</th>
+        <th style="padding: 10px 0 10px 10px; text-align: right; width: 120px;">AMOUNT</th>
+      </tr>`;
+
+  const totalBarHtml = isExec
+    ? `<div style="margin-top: 8px; padding: 12px 16px; background: #0F172A; border-radius: 6px; display: flex; justify-content: space-between; align-items: baseline;">
+        <span style="font-size: 10.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: #CBD5E1;">Total Due</span>
+        <span style="font-size: 19px; font-weight: 800; font-family: 'IBM Plex Mono', monospace; color: #FFFFFF;">${escapeHtml(currencySymbol)}${grandTotal.toLocaleString('en-IN')}</span>
+      </div>`
+    : isEdit
+    ? `<div style="margin-top: 8px; padding: 10px 0; border-top: 2px solid #1C1917; border-bottom: 2px solid #1C1917; display: flex; justify-content: space-between; align-items: baseline;">
+        <span style="font-size: 10.5px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.16em; color: #57534E;">Total Due</span>
+        <span style="font-size: 21px; font-weight: 700; font-family: 'Lora', Georgia, serif; color: #1C1917;">${escapeHtml(currencySymbol)}${grandTotal.toLocaleString('en-IN')}</span>
+      </div>`
+    : isObs
+    ? `<div style="margin-top: 8px; padding: 10px 16px; background: #F8FAFC; border: 2px solid #111827; border-radius: 8px; display: flex; justify-content: space-between; align-items: baseline;">
+        <span style="font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: 0.14em; color: #111827;">Total Payable</span>
+        <span style="font-size: 19px; font-weight: 800; font-family: 'IBM Plex Mono', monospace; color: ${primaryHex};">${escapeHtml(currencySymbol)}${grandTotal.toLocaleString('en-IN')}</span>
+      </div>`
+    : `<div style="height: 1px; background: #E2E8F0; margin: 4px 0;"></div>
+      <div style="display: flex; justify-content: space-between; align-items: baseline;">
+        <span style="font-size: 14px; font-weight: 700; color: #0F172A;">Total Due</span>
+        <span style="font-size: 18px; font-weight: 800; font-family: 'IBM Plex Mono', monospace; color: ${primaryHex};">
+          ${escapeHtml(currencySymbol)}${grandTotal.toLocaleString('en-IN')}
+        </span>
+      </div>`;
+
+  const bankCardBg = isEdit
+    ? '#FAF7F2'
+    : isExec || isObs
+    ? '#F8FAFC'
+    : 'linear-gradient(135deg, rgba(254, 243, 199, 0.35) 0%, rgba(255, 237, 213, 0.45) 100%), #FFFBF7';
+  const bankCardBorder = isEdit
+    ? '#D6CFC2'
+    : isExec || isObs
+    ? '#E2E8F0'
+    : 'rgba(249, 115, 22, 0.3)';
+  const bankHeaderColor = isEdit ? '#44403C' : isExec || isObs ? '#0F172A' : '#C2410C';
+  const bankIconBg = isEdit ? '#E5DFD5' : isExec || isObs ? '#0F172A' : 'rgba(249, 115, 22, 0.15)';
+  const bankIconStroke = isEdit ? '#44403C' : isExec || isObs ? '#FFFFFF' : '#EA580C';
+  const bankItemBorder = isEdit ? '#E5DFD5' : isExec || isObs ? '#E2E8F0' : 'rgba(249, 115, 22, 0.18)';
+  const bankAccentText = isEdit || isExec || isObs ? primaryHex : '#EA580C';
+
   container.innerHTML = `
     <div style="flex: 1; display: flex; flex-direction: column;">
       ${headerBannerHtml}
 
-      <div style="padding: 28px 40px 24px 40px; flex: 1; display: flex; flex-direction: column;">
+      <div style="padding: ${bodyPad}; flex: 1; display: flex; flex-direction: column;">
         <!-- Bill To & Dates -->
-        <div style="display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 22px; border-bottom: 1px solid #F1F5F9;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 22px; border-bottom: 1px solid ${isEdit ? '#E5DFD5' : '#F1F5F9'};">
           <div style="max-width: 58%;">
-            <div style="font-size: 10px; font-weight: 800; color: ${primaryHex}; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 5px;">
-              BILL TO
+            <div style="font-size: 10px; font-weight: 800; color: ${billToLabelColor}; text-transform: uppercase; letter-spacing: ${isEdit ? '0.16em' : '0.08em'}; margin-bottom: 5px;">
+              ${isEdit ? 'Billed To' : 'BILL TO'}
             </div>
-            <div style="font-size: 15.5px; font-weight: 700; color: #0F172A; line-height: 1.3;">
+            <div style="${billToClientStyle}">
               ${escapeHtml(invoice.clientName || 'Valued Client')}
             </div>
             ${
@@ -351,56 +613,59 @@ const buildOffscreenInvoiceCanvas = async (
                 : ''
             }
             ${
-              invoice.placeOfSupply
+              invoice.placeOfSupply && !isExec
                 ? `<div style="font-size: 11px; font-weight: 600; color: #334155; margin-top: 4px;">Place of Supply: ${escapeHtml(invoice.placeOfSupply)}</div>`
                 : ''
             }
           </div>
 
+          ${
+            isExec || isObs
+              ? invoice.placeOfSupply
+                ? `<div style="text-align: right; min-width: 32%;">
+                    <div style="font-size: 9.5px; font-weight: 700; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.1em; margin-bottom: 3px;">Place of Supply</div>
+                    <div style="font-size: 12px; font-weight: 600; color: #0F172A;">${escapeHtml(invoice.placeOfSupply)}</div>
+                   </div>`
+                : ''
+              : `
           <div style="text-align: right; min-width: 35%;">
             <div style="display: flex; justify-content: flex-end; gap: 28px;">
               <div>
-                <div style="font-size: 10px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px;">
-                  ISSUE DATE
+                <div style="font-size: 10px; font-weight: 700; color: ${isEdit ? '#78716C' : '#64748B'}; text-transform: uppercase; letter-spacing: ${isEdit ? '0.14em' : '0.06em'}; margin-bottom: 4px;">
+                  ${isEdit ? 'Issued' : 'ISSUE DATE'}
                 </div>
                 <div style="font-size: 12.5px; font-weight: 600; color: #0F172A; font-family: 'IBM Plex Mono', monospace;">
                   ${escapeHtml(invoice.issueDate || '—')}
                 </div>
               </div>
               <div>
-                <div style="font-size: 10px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.06em; margin-bottom: 4px;">
-                  DUE DATE
+                <div style="font-size: 10px; font-weight: 700; color: ${isEdit ? '#78716C' : '#64748B'}; text-transform: uppercase; letter-spacing: ${isEdit ? '0.14em' : '0.06em'}; margin-bottom: 4px;">
+                  ${isEdit ? 'Payment Due' : 'DUE DATE'}
                 </div>
                 <div style="font-size: 12.5px; font-weight: 600; color: #0F172A; font-family: 'IBM Plex Mono', monospace;">
                   ${escapeHtml(invoice.dueDate || '—')}
                 </div>
               </div>
             </div>
-          </div>
+          </div>`
+          }
         </div>
 
         <!-- Line Items Table -->
         <div style="margin-top: 20px;">
           <table style="width: 100%; border-collapse: collapse; font-size: 12px; text-align: left;">
             <thead>
-              <tr style="border-bottom: 2px solid ${primaryHex}; font-size: 10px; font-weight: 800; color: ${primaryHex}; text-transform: uppercase; letter-spacing: 0.06em;">
-                <th style="padding: 10px 8px 10px 0; width: 32px;">#</th>
-                <th style="padding: 10px 10px;">DESCRIPTION</th>
-                ${hasHsnColumn ? `<th style="padding: 10px 10px; width: 92px;">HSN/SAC</th>` : ''}
-                <th style="padding: 10px 10px; text-align: center; width: 64px;">QTY</th>
-                <th style="padding: 10px 10px; text-align: right; width: 112px;">RATE</th>
-                <th style="padding: 10px 0 10px 10px; text-align: right; width: 120px;">AMOUNT</th>
-              </tr>
+              ${tableHeaderRowHtml}
             </thead>
             <tbody>
               ${(invoice.items || [])
                 .map(
                   (item, index) => `
-                <tr style="border-bottom: 1px solid #F1F5F9;">
-                  <td style="padding: 12px 8px 12px 0; font-family: 'IBM Plex Mono', monospace; color: #64748B; font-size: 11px;">
+                <tr style="border-bottom: 1px solid ${isEdit ? '#EFEAE1' : '#F1F5F9'};">
+                  <td style="padding: 12px 8px 12px ${isExec || isObs ? '12px' : '0'}; font-family: 'IBM Plex Mono', monospace; color: #64748B; font-size: 11px;">
                     ${index + 1}
                   </td>
-                  <td style="padding: 12px 10px; font-weight: 600; color: #0F172A; line-height: 1.4;">
+                  <td style="padding: 12px 10px; font-weight: 600; color: ${isEdit ? '#1C1917' : '#0F172A'}; line-height: 1.4;">
                     ${escapeHtml(item.description || 'Deliverable')}
                   </td>
                   ${
@@ -416,7 +681,7 @@ const buildOffscreenInvoiceCanvas = async (
                   <td style="padding: 12px 10px; text-align: right; font-family: 'IBM Plex Mono', monospace; color: #334155; font-weight: 500;">
                     ${escapeHtml(currencySymbol)}${(item.rate || 0).toLocaleString('en-IN')}
                   </td>
-                  <td style="padding: 12px 0 12px 10px; text-align: right; font-family: 'IBM Plex Mono', monospace; font-weight: 700; color: #0F172A;">
+                  <td style="padding: 12px ${isExec || isObs ? '12px' : '0'} 12px 10px; text-align: right; font-family: 'IBM Plex Mono', monospace; font-weight: 700; color: ${isEdit ? '#1C1917' : '#0F172A'};">
                     ${escapeHtml(currencySymbol)}${((item.quantity || 1) * (item.rate || 0)).toLocaleString('en-IN')}
                   </td>
                 </tr>
@@ -428,8 +693,17 @@ const buildOffscreenInvoiceCanvas = async (
         </div>
 
         <!-- Summary / Totals Row -->
-        <div style="display: flex; flex-direction: column; align-items: flex-end; margin-top: 18px; margin-bottom: 16px;">
-          <div style="width: 280px; display: flex; flex-direction: column; gap: 6px; font-size: 12px;">
+        <div style="display: flex; justify-content: ${isExec ? 'space-between' : 'flex-end'}; align-items: flex-end; gap: 24px; margin-top: 20px; margin-bottom: 18px;">
+          ${
+            isExec
+              ? `<div style="padding-bottom: 4px;">
+                  <div style="width: 170px; border-bottom: 1px solid #CBD5E1; margin-bottom: 6px;"></div>
+                  <div style="font-size: 9px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.14em; color: #94A3B8;">Authorized Signatory</div>
+                  <div style="font-size: 11px; font-weight: 600; color: #334155; margin-top: 2px;">${escapeHtml(invoice.ownerName || invoice.businessName || brandName)}</div>
+                 </div>`
+              : ''
+          }
+          <div style="width: 288px; display: flex; flex-direction: column; gap: 6px; font-size: 12px;">
             <div style="display: flex; justify-content: space-between; color: #64748B;">
               <span>Subtotal</span>
               <span style="font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: #0F172A;">
@@ -465,14 +739,7 @@ const buildOffscreenInvoiceCanvas = async (
 
             ${taxBreakdownHtml}
 
-            <div style="height: 1px; background: #E2E8F0; margin: 4px 0;"></div>
-
-            <div style="display: flex; justify-content: space-between; align-items: baseline;">
-              <span style="font-size: 14px; font-weight: 700; color: #0F172A;">Total Due</span>
-              <span style="font-size: 18px; font-weight: 800; font-family: 'IBM Plex Mono', monospace; color: ${primaryHex};">
-                ${escapeHtml(currencySymbol)}${grandTotal.toLocaleString('en-IN')}
-              </span>
-            </div>
+            ${totalBarHtml}
           </div>
         </div>
 
@@ -482,15 +749,15 @@ const buildOffscreenInvoiceCanvas = async (
         ${
           hasBankSection && bank
             ? `
-          <div style="background: linear-gradient(135deg, rgba(254, 243, 199, 0.35) 0%, rgba(255, 237, 213, 0.45) 100%), #FFFBF7; border: 1px solid rgba(249, 115, 22, 0.3); border-radius: 14px; padding: 16px 18px; margin-bottom: 18px;">
-            <div style="display: flex; align-items: center; gap: 8px; border-bottom: 1px solid rgba(249, 115, 22, 0.16); padding-bottom: 10px; margin-bottom: 12px;">
-              <div style="width: 24px; height: 24px; border-radius: 6px; background: rgba(249, 115, 22, 0.15); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#EA580C" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <div style="background: ${bankCardBg}; border: 1px solid ${bankCardBorder}; border-radius: 14px; padding: 16px 18px; margin-bottom: 18px;">
+            <div style="display: flex; align-items: center; gap: 8px; border-bottom: 1px solid ${bankItemBorder}; padding-bottom: 10px; margin-bottom: 12px;">
+              <div style="width: 24px; height: 24px; border-radius: 6px; background: ${bankIconBg}; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="${bankIconStroke}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                   <path d="M3 21h18M3 10h18M5 10v11M19 10v11M9 10v11M14 10v11M12 2L2 7h20L12 2z"/>
                 </svg>
               </div>
               <div>
-                <span style="font-size: 11px; font-weight: 800; color: #C2410C; text-transform: uppercase; letter-spacing: 0.08em; display: block; line-height: 1.2;">
+                <span style="font-size: 11px; font-weight: 800; color: ${bankHeaderColor}; text-transform: uppercase; letter-spacing: 0.08em; display: block; line-height: 1.2;">
                   PAYMENT & BANK WIRE DETAILS
                 </span>
                 <span style="font-size: 9.5px; color: #64748B; display: block; margin-top: 1px;">
@@ -504,7 +771,7 @@ const buildOffscreenInvoiceCanvas = async (
                 ${
                   bank.bankName
                     ? `
-                  <div style="background: #FFFFFF; border: 1px solid rgba(249, 115, 22, 0.18); border-radius: 8px; padding: 8px 11px;">
+                  <div style="background: #FFFFFF; border: 1px solid ${bankItemBorder}; border-radius: 8px; padding: 8px 11px;">
                     <span style="font-size: 9px; font-weight: 700; color: #64748B; text-transform: uppercase; display: block; margin-bottom: 2px;">BANK NAME</span>
                     <span style="font-size: 11.5px; font-weight: 700; color: #0F172A; display: block;">${escapeHtml(bank.bankName)}</span>
                   </div>
@@ -514,7 +781,7 @@ const buildOffscreenInvoiceCanvas = async (
                 ${
                   bank.accountName || invoice.businessName
                     ? `
-                  <div style="background: #FFFFFF; border: 1px solid rgba(249, 115, 22, 0.18); border-radius: 8px; padding: 8px 11px;">
+                  <div style="background: #FFFFFF; border: 1px solid ${bankItemBorder}; border-radius: 8px; padding: 8px 11px;">
                     <span style="font-size: 9px; font-weight: 700; color: #64748B; text-transform: uppercase; display: block; margin-bottom: 2px;">BENEFICIARY</span>
                     <span style="font-size: 11.5px; font-weight: 700; color: #0F172A; display: block;">${escapeHtml(bank.accountName || invoice.businessName)}</span>
                   </div>
@@ -524,7 +791,7 @@ const buildOffscreenInvoiceCanvas = async (
                 ${
                   bank.accountNumber
                     ? `
-                  <div style="background: #FFFFFF; border: 1px solid rgba(249, 115, 22, 0.18); border-radius: 8px; padding: 8px 11px;">
+                  <div style="background: #FFFFFF; border: 1px solid ${bankItemBorder}; border-radius: 8px; padding: 8px 11px;">
                     <span style="font-size: 9px; font-weight: 700; color: #64748B; text-transform: uppercase; display: block; margin-bottom: 2px;">ACCOUNT NUMBER</span>
                     <span style="font-size: 11.5px; font-weight: 800; font-family: 'IBM Plex Mono', monospace; color: #0F172A; display: block;">${escapeHtml(bank.accountNumber)}</span>
                   </div>
@@ -534,7 +801,7 @@ const buildOffscreenInvoiceCanvas = async (
                 ${
                   bank.routingCode
                     ? `
-                  <div style="background: #FFFFFF; border: 1px solid rgba(249, 115, 22, 0.18); border-radius: 8px; padding: 8px 11px;">
+                  <div style="background: #FFFFFF; border: 1px solid ${bankItemBorder}; border-radius: 8px; padding: 8px 11px;">
                     <span style="font-size: 9px; font-weight: 700; color: #64748B; text-transform: uppercase; display: block; margin-bottom: 2px;">IFSC / ROUTING / SWIFT</span>
                     <span style="font-size: 11.5px; font-weight: 700; font-family: 'IBM Plex Mono', monospace; color: #0F172A; display: block;">${escapeHtml(bank.routingCode)}</span>
                   </div>
@@ -544,7 +811,7 @@ const buildOffscreenInvoiceCanvas = async (
                 ${
                   bank.iban
                     ? `
-                  <div style="background: #FFFFFF; border: 1px solid rgba(249, 115, 22, 0.18); border-radius: 8px; padding: 8px 11px;">
+                  <div style="background: #FFFFFF; border: 1px solid ${bankItemBorder}; border-radius: 8px; padding: 8px 11px;">
                     <span style="font-size: 9px; font-weight: 700; color: #64748B; text-transform: uppercase; display: block; margin-bottom: 2px;">IBAN</span>
                     <span style="font-size: 10.5px; font-weight: 700; font-family: 'IBM Plex Mono', monospace; color: #0F172A; display: block;">${escapeHtml(bank.iban)}</span>
                   </div>
@@ -554,9 +821,9 @@ const buildOffscreenInvoiceCanvas = async (
                 ${
                   allowUpiQr && bank.upiId
                     ? `
-                  <div style="background: #FFFFFF; border: 1px solid rgba(249, 115, 22, 0.28); border-radius: 8px; padding: 8px 11px;">
-                    <span style="font-size: 9px; font-weight: 700; color: #EA580C; text-transform: uppercase; display: block; margin-bottom: 2px;">UPI ID (VPA)</span>
-                    <span style="font-size: 11.5px; font-weight: 800; font-family: 'IBM Plex Mono', monospace; color: #EA580C; display: block;">${escapeHtml(bank.upiId)}</span>
+                  <div style="background: #FFFFFF; border: 1px solid ${bankCardBorder}; border-radius: 8px; padding: 8px 11px;">
+                    <span style="font-size: 9px; font-weight: 700; color: ${bankAccentText}; text-transform: uppercase; display: block; margin-bottom: 2px;">UPI ID (VPA)</span>
+                    <span style="font-size: 11.5px; font-weight: 800; font-family: 'IBM Plex Mono', monospace; color: ${bankAccentText}; display: block;">${escapeHtml(bank.upiId)}</span>
                   </div>
                 `
                     : ''
@@ -566,15 +833,15 @@ const buildOffscreenInvoiceCanvas = async (
               ${
                 upiQrDataUrl
                   ? `
-                <div style="flex-shrink: 0; width: 136px; background: #FFFFFF; border: 2px solid rgba(249, 115, 22, 0.35); border-radius: 12px; padding: 10px 12px; text-align: center; box-shadow: 0 4px 12px rgba(234, 88, 12, 0.08); display: flex; flex-direction: column; align-items: center;">
+                <div style="flex-shrink: 0; width: 136px; background: #FFFFFF; border: 1px solid ${bankCardBorder}; border-radius: 12px; padding: 10px 12px; text-align: center; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06); display: flex; flex-direction: column; align-items: center;">
                   <img src="${upiQrDataUrl}" alt="Scan to pay via UPI" style="width: 96px; height: 96px; display: block; margin: 0 auto; border-radius: 6px;" />
-                  <span style="font-size: 9px; font-weight: 900; color: #EA580C; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 6px; display: block;">
+                  <span style="font-size: 9px; font-weight: 900; color: ${bankAccentText}; text-transform: uppercase; letter-spacing: 0.06em; margin-top: 6px; display: block;">
                     SCAN TO PAY (UPI)
                   </span>
                   <span style="font-size: 8px; font-weight: 600; color: #64748B; margin-top: 2px; display: block;">
                     GPay • PhonePe • Paytm • BHIM
                   </span>
-                  <span style="font-size: 9.5px; font-weight: 800; font-family: 'IBM Plex Mono', monospace; color: #0F172A; margin-top: 5px; display: inline-block; background: #FFF7ED; padding: 2px 8px; border-radius: 4px; border: 1px solid #FFEDD5;">
+                  <span style="font-size: 9.5px; font-weight: 800; font-family: 'IBM Plex Mono', monospace; color: #0F172A; margin-top: 5px; display: inline-block; background: #F8FAFC; padding: 2px 8px; border-radius: 4px; border: 1px solid #E2E8F0;">
                     ${escapeHtml(currencySymbol)}${grandTotal.toLocaleString()}
                   </span>
                 </div>
@@ -583,8 +850,8 @@ const buildOffscreenInvoiceCanvas = async (
               }
             </div>
 
-            <div style="margin-top: 10px; font-size: 10px; color: #9A3412;">
-              <strong style="font-weight: 700;">Note:</strong> ${escapeHtml(bank.paymentInstructions || 'Please specify invoice number in wire transfer reference.')}
+            <div style="margin-top: 10px; font-size: 10px; color: #475569;">
+              <strong style="font-weight: 700; color: ${bankHeaderColor};">Note:</strong> ${escapeHtml(bank.paymentInstructions || 'Please specify invoice number in wire transfer reference.')}
             </div>
           </div>
         `
@@ -595,7 +862,7 @@ const buildOffscreenInvoiceCanvas = async (
         ${
           invoice.notes
             ? `
-          <div style="background: #F8FAFC; border: 1px solid #E2E8F0; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px;">
+          <div style="background: ${isEdit ? '#FAF7F2' : '#F8FAFC'}; border: 1px solid ${isEdit ? '#E5DFD5' : '#E2E8F0'}; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px;">
             <div style="font-size: 9.5px; font-weight: 700; color: #64748B; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 3px;">
               Notes & Terms:
             </div>

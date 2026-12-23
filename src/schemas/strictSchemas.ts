@@ -277,7 +277,9 @@ export const InvoiceSchema = z
       .min(1, "Invoice must contain at least one item")
       .max(200, "Invoice cannot exceed 200 line items"),
     themeColor: z.string().optional(),
-    templateStyle: z.enum(["Classic", "Modern", "Minimal"]).optional(),
+    templateStyle: z
+      .enum(["Classic", "Modern", "Minimal", "Executive", "Editorial", "Obsidian"])
+      .optional(),
     bankDetails: BankDetailsSchema.optional(),
     showBankDetails: z.boolean().optional().default(true),
     hideWatermark: z.boolean().optional().default(true),

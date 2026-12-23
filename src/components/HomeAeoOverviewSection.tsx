@@ -123,7 +123,42 @@ const MiniInvoiceThumbnail: React.FC<{ template: InvoiceTemplateDefinition }> = 
         className="w-full max-w-[238px] rounded-lg border border-black/10 dark:border-white/10 bg-white dark:bg-[#1c1c25] shadow-sm overflow-hidden text-[9px] leading-tight text-[#111116] dark:text-[#f4f4f8]"
       >
         {/* Top Header Style Variant */}
-        {style === 'Modern' ? (
+        {style === 'Executive' ? (
+          <div
+            className="px-2.5 py-2 bg-[#0F172A] text-white flex items-center justify-between gap-2"
+            style={{ borderBottom: `2px solid ${accent}` }}
+          >
+            <span className="font-bold truncate text-[9px]">{sample.businessName}</span>
+            <span className="font-mono text-[7.5px] shrink-0 tabular-nums" style={{ color: accent }}>
+              {sample.invoiceNumber}
+            </span>
+          </div>
+        ) : style === 'Editorial' ? (
+          <div className="px-2.5 py-2 bg-[#FAF7F2] border-b border-[#D6CFC2] flex items-center justify-between gap-2">
+            <span
+              className="font-semibold truncate text-[9.5px] text-[#1C1917]"
+              style={{ fontFamily: "'Lora', Georgia, serif" }}
+            >
+              {sample.businessName}
+            </span>
+            <span
+              className="italic text-[8.5px] shrink-0"
+              style={{ fontFamily: "'Lora', Georgia, serif", color: accent }}
+            >
+              Invoice
+            </span>
+          </div>
+        ) : style === 'Obsidian' ? (
+          <div className="px-2.5 py-2 bg-[#111827] text-white flex items-center justify-between gap-2">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <span className="w-2.5 h-2.5 rounded-xs shrink-0" style={{ backgroundColor: accent }} />
+              <span className="font-bold truncate text-[9px]">{sample.businessName}</span>
+            </div>
+            <span className="font-mono text-[7.5px] bg-white/10 px-1.5 py-0.5 rounded shrink-0 tabular-nums">
+              {formatMiniAmount(grandTotal, sample.currency)}
+            </span>
+          </div>
+        ) : style === 'Modern' ? (
           <div
             className="px-2.5 py-2 text-white flex items-center justify-between gap-2"
             style={{ backgroundColor: accent }}

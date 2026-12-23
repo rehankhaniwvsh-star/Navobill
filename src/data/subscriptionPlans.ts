@@ -1,4 +1,4 @@
-import { BillingCycle, PlanCurrency, SubscriptionPlanId } from '../types';
+import { BillingCycle, InvoiceTemplateStyle, PlanCurrency, SubscriptionPlanId } from '../types';
 import type { PlanRecord } from '../types/billing';
 
 export interface PlanEntitlements {
@@ -6,7 +6,7 @@ export interface PlanEntitlements {
   maxClients: number | null;
   maxBusinessProfiles: number;
   maxTeamSeats: number;
-  allowedTemplates: Array<'Minimal' | 'Classic' | 'Modern'>;
+  allowedTemplates: InvoiceTemplateStyle[];
   customColorsAllowed: boolean;
   logoUploadAllowed: boolean;
   signatureAllowed: boolean;
@@ -195,7 +195,7 @@ export function mapPlanRecordToEntitlements(plan: PlanRecord): PlanEntitlements 
       plan.limits.maxSavedClientsAndItems < 0 ? null : plan.limits.maxSavedClientsAndItems,
     maxBusinessProfiles: plan.limits.maxBusinesses,
     maxTeamSeats: plan.limits.maxTeamUsers,
-    allowedTemplates: ['Minimal', 'Classic', 'Modern'],
+    allowedTemplates: ['Minimal', 'Classic', 'Modern', 'Executive', 'Editorial', 'Obsidian'],
     customColorsAllowed: plan.features.customColors,
     logoUploadAllowed: plan.features.logo,
     signatureAllowed: plan.features.signature,

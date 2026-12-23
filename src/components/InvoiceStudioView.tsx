@@ -43,6 +43,8 @@ import {
   buildClientSuggestions,
   fetchPreviousClientsFromFirestore,
 } from '../services/firestoreService';
+import { INVOICE_TEMPLATE_STYLES } from '../data/invoiceTemplateStyles';
+import { TemplateStyleMiniThumb } from './TemplateStyleMiniThumb';
 
 interface InvoiceStudioViewProps {
   brand: BrandSettings;
@@ -2059,10 +2061,16 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                 </div>
 
                 {/* Template Style Selector */}
-                <div className="space-y-2">
-                  <label className={labelClass}>Template Layout</label>
-                  <div className="grid grid-cols-3 gap-2.5">
-                    {(['Modern', 'Classic', 'Minimal'] as const).map((tpl) => {
+                <div className="space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <label className={labelClass}>Template Layout</label>
+                    <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--muted-foreground)]">
+                      6 styles · 3 premium
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    {INVOICE_TEMPLATE_STYLES.map((tplMeta) => {
+                      const tpl = tplMeta.id;
                       const active = templateStyle === tpl;
                       const locked = !planEntitlements.allowedTemplates.includes(tpl);
                       return (
@@ -2078,22 +2086,31 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                             setInvoice((prev) => ({ ...prev, templateStyle: tpl }));
                             void trackEvent('template_changed', { template: tpl });
                           }}
-                          className={`p-3 rounded-xl border text-left transition-all cursor-pointer ${
+                          className={`group p-2 rounded-xl border text-left transition-all cursor-pointer flex flex-col gap-2 ${
                             active
-                              ? 'border-[var(--primary)] bg-[var(--accent)] text-[var(--foreground)]'
-                              : 'border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+                              ? 'border-[var(--primary)] bg-[var(--accent)] ring-1 ring-[var(--primary)]/25 text-[var(--foreground)]'
+                              : 'border-[var(--border)] bg-[var(--background)] text-[var(--muted-foreground)] hover:border-[var(--foreground)]/30 hover:text-[var(--foreground)]'
                           }`}
                         >
-                          <div className="flex items-center justify-between gap-1 text-xs font-bold">
-                            <span>{tpl}</span>
-                            {locked && <Lock className="w-3 h-3 text-[var(--primary)]" />}
-                          </div>
-                          <div className="text-[10px] opacity-80 mt-0.5">
-                            {tpl === 'Modern'
-                              ? 'Colored banner'
-                              : tpl === 'Classic'
-                              ? 'Crisp accent rule'
-                              : 'Clean minimal'}
+                          <TemplateStyleMiniThumb
+                            styleId={tpl}
+                            accentHex={themeHex}
+                            compact
+                          />
+                          <div className="px-0.5">
+                            <div className="flex items-center justify-between gap-1 text-xs font-bold text-[var(--foreground)]">
+                              <span className="truncate">{tplMeta.label}</span>
+                              {locked ? (
+                                <Lock className="w-3 h-3 text-[var(--primary)] shrink-0" />
+                              ) : tplMeta.category === 'Premium' ? (
+                                <span className="text-[8.5px] font-bold uppercase tracking-wider text-amber-700 dark:text-amber-400 shrink-0">
+                                  Premium
+                                </span>
+                              ) : null}
+                            </div>
+                            <div className="text-[10px] text-[var(--muted-foreground)] mt-0.5 truncate">
+                              {tplMeta.shortDesc}
+                            </div>
                           </div>
                         </button>
                       );
@@ -2305,10 +2322,275 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
             <div
               ref={printableCardRef}
               id="invoice-printable-card"
-              className="bg-white text-slate-900 border border-slate-200 rounded-xl shadow-lg overflow-hidden print-invoice-modal"
+              className={`bg-white text-slate-900 rounded-xl shadow-lg overflow-hidden print-invoice-modal ${
+                templateStyle === 'Editorial'
+                  ? 'border border-[#E5DFD5]'
+                  : 'border border-slate-200'
+              }`}
             >
-              {/* Colored Banner Header (Modern) or Crisp Header (Classic / Minimal) */}
-              {templateStyle === 'Modern' ? (
+              {/* Header Variants: Executive / Editorial / Obsidian / Modern / Classic / Minimal */}
+              {templateStyle === 'Executive' ? (
+                <>
+                  <div
+                    className="px-6 sm:px-8 py-6 sm:py-7 bg-[#0F172A] text-white flex flex-wrap items-start justify-between gap-4"
+                    style={{ borderBottom: `3px solid ${themeHex}` }}
+                  >
+                    <div className="flex items-start gap-3.5 min-w-0 max-w-md">
+                      {invoice.businessLogoUrl ? (
+                        <div className="w-12 h-12 rounded-md bg-white p-1 flex items-center justify-center shrink-0 overflow-hidden">
+                          <img
+                            src={invoice.businessLogoUrl}
+                            alt="Business Logo"
+                            className="max-w-full max-h-full object-contain"
+                          />
+                        </div>
+                      ) : (
+                        <div
+                          className="w-11 h-11 rounded-md font-extrabold text-lg flex items-center justify-center shrink-0 border"
+                          style={{
+                            borderColor: themeHex,
+                            color: '#FFFFFF',
+                            backgroundColor: 'rgba(255,255,255,0.06)',
+                          }}
+                        >
+                          {invoice.businessLogoLetter || brand.logoLetter || 'I'}
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <div className="text-lg sm:text-xl font-extrabold tracking-tight leading-tight text-white truncate">
+                          {invoice.businessName || brand.brandName || 'Your Business'}
+                        </div>
+                        {senderMetaItems.length > 0 && (
+                          <p className="text-[11px] mt-1 leading-relaxed text-slate-300 break-words">
+                            {senderMetaItems.join(' • ')}
+                          </p>
+                        )}
+                        {invoice.gstNumber && (
+                          <p className="text-[10.5px] font-mono mt-0.5 text-slate-400">
+                            GSTIN / TAX ID: {invoice.gstNumber}
+                          </p>
+                        )}
+                        {invoice.businessAddress && (
+                          <p className="text-[11px] mt-1 whitespace-pre-line leading-snug text-slate-400">
+                            {invoice.businessAddress}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="text-right shrink-0">
+                      <div
+                        className="text-[10px] font-extrabold uppercase tracking-[0.22em]"
+                        style={{ color: themeHex }}
+                      >
+                        TAX INVOICE
+                      </div>
+                      <div className="font-mono text-lg sm:text-xl font-bold text-white mt-1 tabular-nums">
+                        {invoice.invoiceNumber}
+                      </div>
+                      <div className="text-[10px] font-semibold uppercase tracking-[0.14em] text-slate-400 mt-1">
+                        Status: <span className="text-white">{invoice.status}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 bg-slate-50 border-b border-slate-200 text-xs">
+                    <div className="px-5 py-3">
+                      <div className="text-[9.5px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                        Issue Date
+                      </div>
+                      <div className="font-mono font-semibold text-slate-900 mt-0.5 tabular-nums">
+                        {invoice.issueDate}
+                      </div>
+                    </div>
+                    <div className="px-5 py-3">
+                      <div className="text-[9.5px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                        Due Date
+                      </div>
+                      <div className="font-mono font-semibold text-slate-900 mt-0.5 tabular-nums">
+                        {invoice.dueDate}
+                      </div>
+                    </div>
+                    <div className="px-5 py-3">
+                      <div className="text-[9.5px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                        {invoice.placeOfSupply ? 'Place of Supply' : 'Currency'}
+                      </div>
+                      <div className="font-semibold text-slate-900 mt-0.5 truncate">
+                        {invoice.placeOfSupply || invoice.currency}
+                      </div>
+                    </div>
+                    <div className="px-5 py-3 sm:text-right">
+                      <div className="text-[9.5px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                        Total Amount
+                      </div>
+                      <div className="font-mono font-extrabold text-[#0F172A] mt-0.5 tabular-nums">
+                        {invoice.currency}
+                        {grandTotal.toLocaleString('en-IN')}
+                      </div>
+                    </div>
+                  </div>
+                </>
+              ) : templateStyle === 'Editorial' ? (
+                <div className="px-6 sm:px-9 pt-8 pb-6 bg-[#FAF7F2] border-b border-[#D6CFC2]">
+                  <div className="pb-5 border-b border-[#D6CFC2] flex flex-wrap items-end justify-between gap-4">
+                    <div className="flex items-start gap-3.5 min-w-0 max-w-md">
+                      {invoice.businessLogoUrl && (
+                        <div className="w-11 h-11 rounded-sm bg-white border border-[#E5DFD5] p-1 flex items-center justify-center shrink-0 overflow-hidden">
+                          <img
+                            src={invoice.businessLogoUrl}
+                            alt="Business Logo"
+                            className="max-w-full max-h-full object-contain"
+                          />
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <div
+                          className="text-xl sm:text-2xl font-semibold text-[#1C1917] tracking-tight leading-tight"
+                          style={{ fontFamily: "'Lora', Georgia, serif" }}
+                        >
+                          {invoice.businessName || brand.brandName || 'Your Business'}
+                        </div>
+                        {senderMetaItems.length > 0 && (
+                          <p className="text-[11px] text-[#78716C] mt-1.5 leading-relaxed">
+                            {senderMetaItems.join('  ·  ')}
+                          </p>
+                        )}
+                        {invoice.gstNumber && (
+                          <p className="text-[10.5px] font-mono text-[#78716C] mt-0.5">
+                            GST / Tax No: {invoice.gstNumber}
+                          </p>
+                        )}
+                        {invoice.businessAddress && (
+                          <p className="text-[11px] text-[#78716C] mt-1 whitespace-pre-line leading-snug">
+                            {invoice.businessAddress}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="text-right shrink-0">
+                      <div
+                        className="text-2xl sm:text-3xl italic font-medium leading-none"
+                        style={{
+                          fontFamily: "'Lora', Georgia, serif",
+                          color: themeHex,
+                        }}
+                      >
+                        Invoice
+                      </div>
+                      <div className="font-mono text-xs tracking-[0.08em] text-[#44403C] mt-2 tabular-nums">
+                        NO. {invoice.invoiceNumber}
+                      </div>
+                      <div className="text-[10px] uppercase tracking-[0.18em] text-[#78716C] mt-1">
+                        {invoice.status}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ) : templateStyle === 'Obsidian' ? (
+                <>
+                  <div className="px-6 sm:px-8 py-6 sm:py-7 bg-[#111827] text-white flex flex-wrap items-center justify-between gap-5">
+                    <div className="flex items-start gap-3.5 min-w-0 max-w-md">
+                      {invoice.businessLogoUrl ? (
+                        <div className="w-12 h-12 rounded-lg bg-white p-1 flex items-center justify-center shrink-0 overflow-hidden">
+                          <img
+                            src={invoice.businessLogoUrl}
+                            alt="Business Logo"
+                            className="max-w-full max-h-full object-contain"
+                          />
+                        </div>
+                      ) : (
+                        <div
+                          className="w-11 h-11 rounded-lg font-extrabold text-lg flex items-center justify-center shrink-0 text-white"
+                          style={{ backgroundColor: themeHex }}
+                        >
+                          {invoice.businessLogoLetter || brand.logoLetter || 'I'}
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <div className="text-lg sm:text-xl font-extrabold tracking-tight leading-tight text-white truncate">
+                          {invoice.businessName || brand.brandName || 'Your Business'}
+                        </div>
+                        {senderMetaItems.length > 0 && (
+                          <p className="text-[11px] mt-1 leading-relaxed text-slate-300 break-words">
+                            {senderMetaItems.join(' • ')}
+                          </p>
+                        )}
+                        {invoice.gstNumber && (
+                          <p className="text-[10.5px] font-mono mt-0.5 text-slate-400">
+                            GST/VAT: {invoice.gstNumber}
+                          </p>
+                        )}
+                        {invoice.businessAddress && (
+                          <p className="text-[11px] mt-1 whitespace-pre-line leading-snug text-slate-400">
+                            {invoice.businessAddress}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="rounded-xl bg-white/[0.06] border border-white/15 px-5 py-3.5 text-right shrink-0 min-w-[170px]">
+                      <div className="text-[9.5px] font-bold uppercase tracking-[0.18em] text-slate-400">
+                        Amount Due
+                      </div>
+                      <div className="font-mono text-xl sm:text-2xl font-extrabold text-white mt-0.5 tabular-nums leading-tight">
+                        {invoice.currency}
+                        {grandTotal.toLocaleString('en-IN')}
+                      </div>
+                      <div className="flex items-center justify-end gap-2 mt-1.5 text-[10px] font-semibold uppercase tracking-wider">
+                        <span style={{ color: themeHex }}>{invoice.status}</span>
+                        <span className="text-slate-600">·</span>
+                        <span className="font-mono text-slate-300">{invoice.invoiceNumber}</span>
+                      </div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x divide-slate-200 border-b border-slate-200 bg-white text-xs">
+                    <div className="px-5 py-2.5">
+                      <div className="text-[9.5px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                        Invoice No.
+                      </div>
+                      <div className="font-mono font-bold text-slate-900 mt-0.5 tabular-nums">
+                        {invoice.invoiceNumber}
+                      </div>
+                    </div>
+                    <div className="px-5 py-2.5">
+                      <div className="text-[9.5px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                        Issue Date
+                      </div>
+                      <div className="font-mono font-semibold text-slate-900 mt-0.5 tabular-nums">
+                        {invoice.issueDate}
+                      </div>
+                    </div>
+                    <div className="px-5 py-2.5">
+                      <div className="text-[9.5px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                        Due Date
+                      </div>
+                      <div className="font-mono font-semibold text-slate-900 mt-0.5 tabular-nums">
+                        {invoice.dueDate}
+                      </div>
+                    </div>
+                    <div className="px-5 py-2.5 sm:text-right">
+                      <div className="text-[9.5px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                        Status
+                      </div>
+                      <div
+                        className="font-bold uppercase tracking-wider text-[11px] mt-0.5"
+                        style={{
+                          color:
+                            invoice.status === 'Paid'
+                              ? '#047857'
+                              : invoice.status === 'Overdue'
+                              ? '#BE123C'
+                              : invoice.status === 'Sent'
+                              ? '#1D4ED8'
+                              : '#475569',
+                        }}
+                      >
+                        {invoice.status}
+                      </div>
+                    </div>
+                  </div>
+                </>
+              ) : templateStyle === 'Modern' ? (
                 <div
                   className="px-6 sm:px-8 py-6 sm:py-7 flex flex-wrap items-start justify-between gap-4"
                   style={{ backgroundColor: themeHex, color: bannerTextColor }}
@@ -2475,17 +2757,44 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
               )}
 
               {/* Document Body */}
-              <div className="p-6 sm:p-8 space-y-6">
+              <div
+                className={`${
+                  templateStyle === 'Editorial' ? 'p-6 sm:p-9' : 'p-6 sm:p-8'
+                } space-y-6`}
+              >
                 {/* Bill To + Dates */}
-                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b border-slate-100">
+                <div
+                  className={`flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-5 border-b ${
+                    templateStyle === 'Editorial' ? 'border-[#E5DFD5]' : 'border-slate-100'
+                  }`}
+                >
                   <div className="space-y-0.5 text-xs">
                     <div
-                      className="text-[10px] font-extrabold uppercase tracking-[0.08em]"
-                      style={{ color: themeHex }}
+                      className={`text-[10px] font-extrabold uppercase ${
+                        templateStyle === 'Editorial' ? 'tracking-[0.18em] text-[#78716C]' : 'tracking-[0.08em]'
+                      }`}
+                      style={
+                        templateStyle === 'Editorial'
+                          ? undefined
+                          : templateStyle === 'Executive' || templateStyle === 'Obsidian'
+                          ? { color: '#64748B' }
+                          : { color: themeHex }
+                      }
                     >
-                      BILL TO
+                      {templateStyle === 'Editorial' ? 'Billed To' : 'BILL TO'}
                     </div>
-                    <div className="text-sm font-bold text-slate-900 pt-0.5">
+                    <div
+                      className={`${
+                        templateStyle === 'Editorial'
+                          ? 'text-base font-semibold text-[#1C1917]'
+                          : 'text-sm font-bold text-slate-900'
+                      } pt-0.5`}
+                      style={
+                        templateStyle === 'Editorial'
+                          ? { fontFamily: "'Lora', Georgia, serif" }
+                          : undefined
+                      }
+                    >
                       {invoice.clientName || 'Customer Name'}
                     </div>
                     {invoice.clientEmail && (
@@ -2504,63 +2813,132 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                         {invoice.clientAddress}
                       </div>
                     )}
-                    {invoice.placeOfSupply && (
+                    {invoice.placeOfSupply && templateStyle !== 'Executive' && (
                       <div className="text-[11px] font-semibold text-slate-600 pt-1">
                         Place of Supply: {invoice.placeOfSupply}
                       </div>
                     )}
                   </div>
 
-                  <div className="flex items-center gap-6 text-xs sm:text-right shrink-0">
-                    <div>
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                        ISSUE DATE
+                  {templateStyle !== 'Executive' && templateStyle !== 'Obsidian' && (
+                    <div className="flex items-center gap-6 text-xs sm:text-right shrink-0">
+                      <div>
+                        <div
+                          className={`text-[10px] font-bold uppercase ${
+                            templateStyle === 'Editorial'
+                              ? 'tracking-[0.16em] text-[#78716C]'
+                              : 'tracking-wider text-slate-400'
+                          }`}
+                        >
+                          {templateStyle === 'Editorial' ? 'Issued' : 'ISSUE DATE'}
+                        </div>
+                        <div className="font-mono font-semibold text-slate-900 mt-0.5 tabular-nums">
+                          {invoice.issueDate}
+                        </div>
                       </div>
-                      <div className="font-mono font-semibold text-slate-900 mt-0.5 tabular-nums">
-                        {invoice.issueDate}
+                      <div>
+                        <div
+                          className={`text-[10px] font-bold uppercase ${
+                            templateStyle === 'Editorial'
+                              ? 'tracking-[0.16em] text-[#78716C]'
+                              : 'tracking-wider text-slate-400'
+                          }`}
+                        >
+                          {templateStyle === 'Editorial' ? 'Payment Due' : 'DUE DATE'}
+                        </div>
+                        <div className="font-mono font-semibold text-slate-900 mt-0.5 tabular-nums">
+                          {invoice.dueDate}
+                        </div>
                       </div>
                     </div>
-                    <div>
-                      <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                        DUE DATE
+                  )}
+                  {(templateStyle === 'Executive' || templateStyle === 'Obsidian') &&
+                    invoice.placeOfSupply && (
+                      <div className="text-xs sm:text-right shrink-0">
+                        <div className="text-[10px] font-bold uppercase tracking-[0.12em] text-slate-400">
+                          Place of Supply
+                        </div>
+                        <div className="font-semibold text-slate-900 mt-0.5">
+                          {invoice.placeOfSupply}
+                        </div>
                       </div>
-                      <div className="font-mono font-semibold text-slate-900 mt-0.5 tabular-nums">
-                        {invoice.dueDate}
-                      </div>
-                    </div>
-                  </div>
+                    )}
                 </div>
 
                 {/* Line Items Table (# | DESCRIPTION | [HSN/SAC] | QTY | RATE | AMOUNT) */}
                 {(() => {
                   const hasHsnColumn =
                     allowHsnSac && invoice.items.some((i) => Boolean(i.hsnCode?.trim()));
+                  const isExec = templateStyle === 'Executive';
+                  const isEdit = templateStyle === 'Editorial';
+                  const isObs = templateStyle === 'Obsidian';
                   return (
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-xs border-collapse">
                         <thead>
-                          <tr
-                            className="text-[10px] font-extrabold uppercase tracking-wider"
-                            style={{
-                              color: themeHex,
-                              borderBottom: `2px solid ${themeHex}`,
-                            }}
-                          >
-                            <th className="py-2.5 pr-2 w-8">#</th>
-                            <th className="py-2.5 px-2">DESCRIPTION</th>
-                            {hasHsnColumn && <th className="py-2.5 px-2 w-24">HSN/SAC</th>}
-                            <th className="py-2.5 px-2 text-center w-14">QTY</th>
-                            <th className="py-2.5 px-2 text-right w-24">RATE</th>
-                            <th className="py-2.5 pl-2 text-right w-28">AMOUNT</th>
-                          </tr>
+                          {isExec ? (
+                            <tr className="bg-[#0F172A] text-white text-[10px] font-bold uppercase tracking-[0.12em]">
+                              <th className="py-2.5 pl-3 pr-2 w-9">#</th>
+                              <th className="py-2.5 px-2">DESCRIPTION</th>
+                              {hasHsnColumn && <th className="py-2.5 px-2 w-24">HSN/SAC</th>}
+                              <th className="py-2.5 px-2 text-center w-14">QTY</th>
+                              <th className="py-2.5 px-2 text-right w-24">RATE</th>
+                              <th className="py-2.5 pl-2 pr-3 text-right w-28">AMOUNT</th>
+                            </tr>
+                          ) : isObs ? (
+                            <tr className="bg-slate-100 text-slate-700 text-[10px] font-extrabold uppercase tracking-[0.1em]">
+                              <th className="py-2.5 pl-3 pr-2 w-9 rounded-l-md">#</th>
+                              <th className="py-2.5 px-2">DESCRIPTION</th>
+                              {hasHsnColumn && <th className="py-2.5 px-2 w-24">HSN/SAC</th>}
+                              <th className="py-2.5 px-2 text-center w-14">QTY</th>
+                              <th className="py-2.5 px-2 text-right w-24">RATE</th>
+                              <th className="py-2.5 pl-2 pr-3 text-right w-28 rounded-r-md">AMOUNT</th>
+                            </tr>
+                          ) : isEdit ? (
+                            <tr className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#78716C] border-y border-[#D6CFC2]">
+                              <th className="py-2.5 pr-2 w-8">#</th>
+                              <th className="py-2.5 px-2">Description</th>
+                              {hasHsnColumn && <th className="py-2.5 px-2 w-24">HSN/SAC</th>}
+                              <th className="py-2.5 px-2 text-center w-14">Qty</th>
+                              <th className="py-2.5 px-2 text-right w-24">Rate</th>
+                              <th className="py-2.5 pl-2 text-right w-28">Amount</th>
+                            </tr>
+                          ) : (
+                            <tr
+                              className="text-[10px] font-extrabold uppercase tracking-wider"
+                              style={{
+                                color: themeHex,
+                                borderBottom: `2px solid ${themeHex}`,
+                              }}
+                            >
+                              <th className="py-2.5 pr-2 w-8">#</th>
+                              <th className="py-2.5 px-2">DESCRIPTION</th>
+                              {hasHsnColumn && <th className="py-2.5 px-2 w-24">HSN/SAC</th>}
+                              <th className="py-2.5 px-2 text-center w-14">QTY</th>
+                              <th className="py-2.5 px-2 text-right w-24">RATE</th>
+                              <th className="py-2.5 pl-2 text-right w-28">AMOUNT</th>
+                            </tr>
+                          )}
                         </thead>
-                        <tbody className="divide-y divide-slate-100">
+                        <tbody
+                          className={
+                            isEdit ? 'divide-y divide-[#EFEAE1]' : 'divide-y divide-slate-100'
+                          }
+                        >
                           {invoice.items.map((item, idx) => (
                             <tr key={item.id}>
-                              <td className="py-3 pr-2 font-mono text-[11px] text-slate-400 tabular-nums">
+                              <td
+                                className={`py-3 ${
+                                  isExec || isObs ? 'pl-3 pr-2' : 'pr-2'
+                                } font-mono text-[11px] text-slate-400 tabular-nums`}
+                              >
                                 {idx + 1}
                               </td>
-                              <td className="py-3 px-2 font-semibold text-slate-900">
+                              <td
+                                className={`py-3 px-2 font-semibold ${
+                                  isEdit ? 'text-[#1C1917]' : 'text-slate-900'
+                                }`}
+                              >
                                 {item.description || 'Deliverable'}
                               </td>
                               {hasHsnColumn && (
@@ -2575,7 +2953,13 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                                 {invoice.currency}
                                 {item.rate.toLocaleString('en-IN')}
                               </td>
-                              <td className="py-3 pl-2 text-right font-mono font-bold text-slate-900 tabular-nums">
+                              <td
+                                className={`py-3 ${
+                                  isExec || isObs ? 'pl-2 pr-3' : 'pl-2'
+                                } text-right font-mono font-bold ${
+                                  isEdit ? 'text-[#1C1917]' : 'text-slate-900'
+                                } tabular-nums`}
+                              >
                                 {invoice.currency}
                                 {(item.quantity * item.rate).toLocaleString('en-IN')}
                               </td>
@@ -2588,8 +2972,22 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                 })()}
 
                 {/* Totals Breakdown */}
-                <div className="flex justify-end pt-1">
-                  <div className="w-full sm:w-72 space-y-1.5 text-xs">
+                <div className="flex flex-wrap items-end justify-between gap-4 pt-1">
+                  {templateStyle === 'Executive' ? (
+                    <div className="hidden sm:block text-left pb-1">
+                      <div className="w-40 border-b border-slate-300 mb-1.5" />
+                      <div className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-slate-400">
+                        Authorized Signatory
+                      </div>
+                      <div className="text-[11px] font-semibold text-slate-700 mt-0.5">
+                        {invoice.ownerName || invoice.businessName || brand.brandName}
+                      </div>
+                    </div>
+                  ) : (
+                    <div />
+                  )}
+
+                  <div className="w-full sm:w-76 space-y-1.5 text-xs">
                     <div className="flex justify-between text-slate-500">
                       <span>Subtotal</span>
                       <span className="font-mono font-semibold text-slate-900 tabular-nums">
@@ -2665,30 +3063,75 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                       invoice.gstMode !== 'igst' && (
                         <div className="flex justify-between text-slate-500">
                           <span>{`Tax (+${taxRate}%)`}</span>
-                          <span className="font-mono font-semibold tabular-nums">
+                          <span className="font-mono font-semibold text-slate-900 tabular-nums">
                             +{invoice.currency}
                             {taxAmount.toLocaleString('en-IN')}
                           </span>
                         </div>
                       )}
 
-                    <div className="h-px bg-slate-200 my-1.5" />
-
-                    <div className="flex justify-between items-baseline text-sm font-bold text-slate-900">
-                      <span>Total Due</span>
-                      <span
-                        className="font-mono text-lg font-extrabold tabular-nums"
-                        style={{ color: themeHex }}
-                      >
-                        {invoice.currency}
-                        {grandTotal.toLocaleString('en-IN')}
-                      </span>
-                    </div>
+                    {templateStyle === 'Executive' ? (
+                      <div className="mt-2 px-4 py-3 bg-[#0F172A] text-white rounded-md flex justify-between items-baseline">
+                        <span className="text-[10.5px] font-bold uppercase tracking-[0.14em] text-slate-300">
+                          Total Due
+                        </span>
+                        <span className="font-mono text-lg font-extrabold text-white tabular-nums">
+                          {invoice.currency}
+                          {grandTotal.toLocaleString('en-IN')}
+                        </span>
+                      </div>
+                    ) : templateStyle === 'Editorial' ? (
+                      <div className="mt-2 py-2.5 border-y-2 border-[#1C1917] flex justify-between items-baseline">
+                        <span className="text-[10.5px] font-semibold uppercase tracking-[0.18em] text-[#57534E]">
+                          Total Due
+                        </span>
+                        <span
+                          className="text-xl font-bold text-[#1C1917] tabular-nums"
+                          style={{ fontFamily: "'Lora', Georgia, serif" }}
+                        >
+                          {invoice.currency}
+                          {grandTotal.toLocaleString('en-IN')}
+                        </span>
+                      </div>
+                    ) : templateStyle === 'Obsidian' ? (
+                      <div className="mt-2 px-4 py-2.5 border-2 border-[#111827] rounded-lg flex justify-between items-baseline bg-slate-50/70">
+                        <span className="text-[10.5px] font-extrabold uppercase tracking-[0.14em] text-[#111827]">
+                          Total Payable
+                        </span>
+                        <span
+                          className="font-mono text-lg font-extrabold tabular-nums"
+                          style={{ color: themeHex }}
+                        >
+                          {invoice.currency}
+                          {grandTotal.toLocaleString('en-IN')}
+                        </span>
+                      </div>
+                    ) : (
+                      <>
+                        <div className="h-px bg-slate-200 my-1.5" />
+                        <div className="flex justify-between items-baseline text-sm font-bold text-slate-900">
+                          <span>Total Due</span>
+                          <span
+                            className="font-mono text-lg font-extrabold tabular-nums"
+                            style={{ color: themeHex }}
+                          >
+                            {invoice.currency}
+                            {grandTotal.toLocaleString('en-IN')}
+                          </span>
+                        </div>
+                      </>
+                    )}
                   </div>
                 </div>
 
                 {invoice.showAmountInWords && (
-                  <div className="bg-slate-50 border border-slate-200/80 rounded-lg px-3.5 py-2.5 text-[11px] text-slate-700">
+                  <div
+                    className={`rounded-lg px-3.5 py-2.5 text-[11px] ${
+                      templateStyle === 'Editorial'
+                        ? 'bg-[#FAF7F2] border border-[#E5DFD5] text-[#44403C]'
+                        : 'bg-slate-50 border border-slate-200/80 text-slate-700'
+                    }`}
+                  >
                     <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block">
                       Amount in Words
                     </span>
@@ -2700,14 +3143,46 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
 
                 {/* Bank Wire & Scannable UPI QR Card */}
                 {hasBankSection && invoice.bankDetails && (
-                  <div className="bg-orange-50/50 border border-orange-200/80 rounded-xl p-4 text-xs space-y-3">
-                    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-orange-200/60 pb-2.5">
+                  <div
+                    className={`rounded-xl p-4 text-xs space-y-3 border ${
+                      templateStyle === 'Editorial'
+                        ? 'bg-[#FAF7F2] border-[#D6CFC2]'
+                        : templateStyle === 'Executive' || templateStyle === 'Obsidian'
+                        ? 'bg-slate-50 border-slate-200'
+                        : 'bg-orange-50/50 border-orange-200/80'
+                    }`}
+                  >
+                    <div
+                      className={`flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b ${
+                        templateStyle === 'Editorial'
+                          ? 'border-[#E5DFD5]'
+                          : templateStyle === 'Executive' || templateStyle === 'Obsidian'
+                          ? 'border-slate-200'
+                          : 'border-orange-200/60'
+                      }`}
+                    >
                       <div className="flex items-center gap-2">
-                        <div className="w-6 h-6 rounded-md bg-orange-500/15 text-orange-600 flex items-center justify-center">
+                        <div
+                          className={`w-6 h-6 rounded-md flex items-center justify-center ${
+                            templateStyle === 'Executive' || templateStyle === 'Obsidian'
+                              ? 'bg-[#0F172A] text-white'
+                              : templateStyle === 'Editorial'
+                              ? 'bg-[#E5DFD5] text-[#44403C]'
+                              : 'bg-orange-500/15 text-orange-600'
+                          }`}
+                        >
                           <Landmark className="w-3.5 h-3.5" />
                         </div>
                         <div>
-                          <div className="uppercase text-[10px] tracking-wider text-orange-800 font-extrabold">
+                          <div
+                            className={`uppercase text-[10px] tracking-wider font-extrabold ${
+                              templateStyle === 'Executive' || templateStyle === 'Obsidian'
+                                ? 'text-[#0F172A]'
+                                : templateStyle === 'Editorial'
+                                ? 'text-[#44403C]'
+                                : 'text-orange-800'
+                            }`}
+                          >
                             Payment & Bank Wire Details
                           </div>
                           <div className="text-[10px] text-slate-500">
@@ -2721,7 +3196,13 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                           <button
                             type="button"
                             onClick={() => setUpiModalOpen(true)}
-                            className="inline-flex items-center gap-1 text-[10.5px] font-bold px-2.5 py-1 rounded-lg bg-orange-600 hover:bg-orange-700 text-white cursor-pointer"
+                            className={`inline-flex items-center gap-1 text-[10.5px] font-bold px-2.5 py-1 rounded-lg text-white cursor-pointer ${
+                              templateStyle === 'Executive' || templateStyle === 'Obsidian'
+                                ? 'bg-[#0F172A] hover:bg-slate-800'
+                                : templateStyle === 'Editorial'
+                                ? 'bg-[#1C1917] hover:bg-[#44403C]'
+                                : 'bg-orange-600 hover:bg-orange-700'
+                            }`}
                           >
                             <QrCode className="w-3 h-3" />
                             <span>Pay via UPI</span>
@@ -2736,7 +3217,7 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                               );
                               showToast('Account number copied!');
                             }}
-                            className="inline-flex items-center gap-1 text-[10.5px] font-semibold px-2 py-1 rounded-lg border border-orange-300 text-orange-800 hover:bg-orange-100 cursor-pointer"
+                            className="inline-flex items-center gap-1 text-[10.5px] font-semibold px-2 py-1 rounded-lg border border-slate-300 text-slate-700 hover:bg-slate-100 cursor-pointer"
                           >
                             <Copy className="w-3 h-3" />
                             <span>Copy A/C</span>
@@ -2748,7 +3229,7 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                     <div className="grid grid-cols-1 sm:grid-cols-[1fr_auto] gap-4 items-center">
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                         {invoice.bankDetails.bankName && (
-                          <div className="bg-white p-2 rounded-lg border border-orange-100">
+                          <div className="bg-white p-2 rounded-lg border border-slate-200/80">
                             <span className="text-[9px] text-slate-400 uppercase font-bold block">
                               Bank Name
                             </span>
@@ -2758,7 +3239,7 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                           </div>
                         )}
                         {invoice.bankDetails.accountName && (
-                          <div className="bg-white p-2 rounded-lg border border-orange-100">
+                          <div className="bg-white p-2 rounded-lg border border-slate-200/80">
                             <span className="text-[9px] text-slate-400 uppercase font-bold block">
                               Beneficiary
                             </span>
@@ -2768,7 +3249,7 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                           </div>
                         )}
                         {invoice.bankDetails.accountNumber && (
-                          <div className="bg-white p-2 rounded-lg border border-orange-100">
+                          <div className="bg-white p-2 rounded-lg border border-slate-200/80">
                             <span className="text-[9px] text-slate-400 uppercase font-bold block">
                               Account Number
                             </span>
@@ -2778,7 +3259,7 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                           </div>
                         )}
                         {invoice.bankDetails.routingCode && (
-                          <div className="bg-white p-2 rounded-lg border border-orange-100">
+                          <div className="bg-white p-2 rounded-lg border border-slate-200/80">
                             <span className="text-[9px] text-slate-400 uppercase font-bold block">
                               IFSC / Routing
                             </span>
@@ -2788,7 +3269,7 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                           </div>
                         )}
                         {invoice.bankDetails.iban && (
-                          <div className="bg-white p-2 rounded-lg border border-orange-100">
+                          <div className="bg-white p-2 rounded-lg border border-slate-200/80">
                             <span className="text-[9px] text-slate-400 uppercase font-bold block">
                               IBAN
                             </span>
@@ -2798,11 +3279,17 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                           </div>
                         )}
                         {allowUpiQr && invoice.bankDetails.upiId && (
-                          <div className="bg-white p-2 rounded-lg border border-orange-200">
-                            <span className="text-[9px] text-orange-600 uppercase font-bold block">
+                          <div className="bg-white p-2 rounded-lg border border-slate-200">
+                            <span
+                              className="text-[9px] uppercase font-bold block"
+                              style={{ color: themeHex }}
+                            >
                               UPI ID (VPA)
                             </span>
-                            <span className="font-mono font-bold text-orange-600">
+                            <span
+                              className="font-mono font-bold"
+                              style={{ color: themeHex }}
+                            >
                               {invoice.bankDetails.upiId}
                             </span>
                           </div>
@@ -2813,7 +3300,7 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                         <button
                           type="button"
                           onClick={() => setUpiModalOpen(true)}
-                          className="flex flex-col items-center p-2.5 bg-white border-2 border-orange-200 hover:border-orange-500 rounded-xl shadow-xs cursor-pointer transition-colors shrink-0"
+                          className="flex flex-col items-center p-2.5 bg-white border border-slate-300 hover:border-slate-500 rounded-xl shadow-xs cursor-pointer transition-colors shrink-0"
                           title="Click to open interactive UPI payment modal"
                         >
                           <img
@@ -2821,7 +3308,10 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                             alt="Scan to pay via UPI"
                             className="w-24 h-24 object-contain rounded"
                           />
-                          <span className="text-[9px] font-black text-orange-600 uppercase tracking-wider mt-1.5">
+                          <span
+                            className="text-[9px] font-black uppercase tracking-wider mt-1.5"
+                            style={{ color: themeHex }}
+                          >
                             SCAN TO PAY
                           </span>
                           <span className="text-[9.5px] font-mono font-bold text-slate-800 mt-0.5 tabular-nums">
@@ -2834,7 +3324,7 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
 
                     {invoice.bankDetails.paymentInstructions && (
                       <div className="text-[10.5px] text-slate-600 pt-1">
-                        <strong className="text-orange-700">Note:</strong>{' '}
+                        <strong className="text-slate-800">Note:</strong>{' '}
                         {invoice.bankDetails.paymentInstructions}
                       </div>
                     )}
@@ -2843,7 +3333,13 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
 
                 {/* Notes & Terms */}
                 {invoice.notes && (
-                  <div className="bg-slate-50 border border-slate-200 rounded-lg p-3.5 text-xs space-y-1">
+                  <div
+                    className={`rounded-lg p-3.5 text-xs space-y-1 border ${
+                      templateStyle === 'Editorial'
+                        ? 'bg-[#FAF7F2] border-[#E5DFD5]'
+                        : 'bg-slate-50 border-slate-200'
+                    }`}
+                  >
                     <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
                       Notes & Terms
                     </div>

@@ -1,6 +1,7 @@
 import React, { useMemo, useState } from 'react';
 import { Download, Eye, FileText, Printer, Search, Trash2, X } from 'lucide-react';
 import type { AnalyticsEventRecord, ManagedInvoiceRecord } from '../../types/adminOps';
+import type { InvoiceTemplateStyle } from '../../types';
 
 interface AdminInvoicesViewProps {
   invoices: ManagedInvoiceRecord[];
@@ -95,7 +96,7 @@ export const AdminInvoicesView: React.FC<AdminInvoicesViewProps> = ({
           discountAmount: 0,
           discountType: 'amount',
           themeColor: '#FF5238',
-          templateStyle: (inv.templateStyle as 'Modern' | 'Classic' | 'Minimal') || 'Modern',
+          templateStyle: (inv.templateStyle as InvoiceTemplateStyle) || 'Modern',
           hideWatermark: true,
           notes: 'Exported from Navobill Admin Panel',
           items: inv.items.map((it, idx) => ({

@@ -5,6 +5,7 @@ import {
   BillingCycle,
   CmsContent,
   InvoiceData,
+  InvoiceTemplateStyle,
   PlanCurrency,
   SubscriptionPlanId,
   TestimonialItem,
@@ -580,18 +581,85 @@ function AppContent() {
     navigate('/invoice-generator');
   };
 
-  // Support deep links like /invoice-generator?template=gst-invoice
+  const handleUseTemplateStyle = (style: InvoiceTemplateStyle, recommendedHex?: string) => {
+    const businessTitle = cms.brand.brandName || 'NavoBill Studio';
+    const businessEmail = cms.brand.contactEmail || 'navobills@gmail.com';
+
+    const newInv: InvoiceData = {
+      id: `inv-${style.toLowerCase()}-${Date.now()}`,
+      businessName: businessTitle,
+      businessEmail,
+      businessLogoLetter: cms.brand.logoLetter || businessTitle.charAt(0).toUpperCase() || 'N',
+      clientName: 'Meridian Technologies Pvt Ltd',
+      clientEmail: 'accounts@meridian.in',
+      invoiceNumber: `INV-00${Math.floor(50 + Math.random() * 45)}`,
+      issueDate: new Date().toISOString().split('T')[0],
+      dueDate: new Date(Date.now() + 14 * 86400000).toISOString().split('T')[0],
+      currency: '₹',
+      status: 'Sent',
+      taxRate: 18,
+      taxType: 'add',
+      gstMode: 'cgst_sgst',
+      showAmountInWords: true,
+      discountAmount: 0,
+      discountType: 'amount',
+      themeColor: recommendedHex || cms.brand.primaryColor || '#FF5238',
+      templateStyle: style,
+      hideWatermark: true,
+      notes: 'Thank you for your business. Kindly remit payment by the due date referencing the invoice number.',
+      bankDetails: cms.brand.defaultBankDetails || {
+        bankName: 'HDFC Bank Ltd',
+        accountName: businessTitle,
+        accountNumber: '50200084729103',
+        routingCode: 'HDFC0001234',
+        upiId: 'navobill@hdfcbank',
+        paymentInstructions: 'Please specify invoice number in wire transfer reference.',
+      },
+      items: [
+        {
+          id: `item-${Date.now()}-1`,
+          description: 'Brand Strategy & Design System',
+          quantity: 1,
+          rate: 30000,
+          hsnCode: '998314',
+        },
+        {
+          id: `item-${Date.now()}-2`,
+          description: 'Responsive Web Development & Launch',
+          quantity: 1,
+          rate: 18000,
+          hsnCode: '998313',
+        },
+      ],
+    };
+
+    saveInvoicesToStorage([newInv, ...invoices], newInv);
+    void trackEvent('template_changed', { template: style });
+    void trackEvent('invoice_generated', { template: style });
+    setSelectedInvoiceId(newInv.id);
+    setDashboardOpen(false);
+    navigate('/invoice-generator');
+  };
+
+  // Support deep links like /invoice-generator?template=gst-invoice or ?style=Executive
   useEffect(() => {
     if (typeof window === 'undefined') return;
     if (pathname === '/invoice-generator' || pathname === '/create') {
       const params = new URLSearchParams(window.location.search);
       const tplSlug = params.get('template');
+      const styleParam = params.get('style') as InvoiceTemplateStyle | null;
       if (tplSlug) {
         const tpl = getTemplateBySlug(tplSlug);
         if (tpl) {
           handleUseTemplate(tpl);
           window.history.replaceState({}, '', '/invoice-generator');
         }
+      } else if (
+        styleParam &&
+        ['Modern', 'Classic', 'Minimal', 'Executive', 'Editorial', 'Obsidian'].includes(styleParam)
+      ) {
+        handleUseTemplateStyle(styleParam);
+        window.history.replaceState({}, '', '/invoice-generator');
       }
     }
   }, [pathname]);
@@ -798,7 +866,11 @@ function AppContent() {
         </Suspense>
       ) : isTemplatesHubRoute ? (
         <>
-          <TemplatesHubPage onNavigate={navigate} onUseTemplate={handleUseTemplate} />
+          <TemplatesHubPage
+            onNavigate={navigate}
+            onUseTemplate={handleUseTemplate}
+            onUseTemplateStyle={handleUseTemplateStyle}
+          />
           {renderFooter()}
         </>
       ) : activeTemplate ? (

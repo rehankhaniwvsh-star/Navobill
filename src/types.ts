@@ -217,9 +217,17 @@ export interface InvoiceData {
   status: 'Draft' | 'Sent' | 'Paid' | 'Overdue';
   currency: string;
   themeColor?: string;
-  templateStyle?: 'Classic' | 'Modern' | 'Minimal';
+  templateStyle?: InvoiceTemplateStyle;
   bankDetails?: BankDetails;
   showBankDetails?: boolean;
   hideWatermark?: boolean;
   createdAt?: string;
 }
+
+export type InvoiceTemplateStyle =
+  | 'Classic'
+  | 'Modern'
+  | 'Minimal'
+  | 'Executive'
+  | 'Editorial'
+  | 'Obsidian';

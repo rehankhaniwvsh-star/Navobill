@@ -387,6 +387,9 @@ export const InvoiceGeneratorDemo: React.FC<InvoiceGeneratorDemoProps> = ({
                 }
                 className="w-full p-1.5 bg-[var(--background)] border border-[var(--border)] rounded text-xs text-[var(--foreground)] cursor-pointer"
               >
+                <option value="Executive">Executive Slate (Premium)</option>
+                <option value="Editorial">Editorial Serif (Premium)</option>
+                <option value="Obsidian">Obsidian Hero (Premium)</option>
                 <option value="Modern">Modern Branded</option>
                 <option value="Classic">Classic Corporate</option>
                 <option value="Minimal">Minimalist Clean</option>
@@ -422,10 +425,48 @@ export const InvoiceGeneratorDemo: React.FC<InvoiceGeneratorDemoProps> = ({
           >
             {/* Header / Brand Banner */}
             <div
-              className="p-6 rounded-md flex flex-wrap items-center justify-between gap-4 text-[var(--primary-foreground)] bg-[var(--primary)]"
+              className={`p-6 rounded-md flex flex-wrap items-center justify-between gap-4 ${
+                invoice.templateStyle === 'Executive'
+                  ? 'bg-[#0F172A] text-white border-b-4'
+                  : invoice.templateStyle === 'Editorial'
+                  ? 'bg-[#FAF7F2] text-[#1C1917] border border-[#D6CFC2]'
+                  : invoice.templateStyle === 'Obsidian'
+                  ? 'bg-[#111827] text-white'
+                  : invoice.templateStyle === 'Classic'
+                  ? 'bg-[var(--card)] text-[var(--foreground)] border-b-2'
+                  : invoice.templateStyle === 'Minimal'
+                  ? 'bg-[var(--card)] text-[var(--foreground)] border-b border-[var(--border)]'
+                  : 'text-white'
+              }`}
+              style={
+                invoice.templateStyle === 'Executive' || invoice.templateStyle === 'Classic'
+                  ? { borderBottomColor: invoice.themeColor || '#FF5238' }
+                  : invoice.templateStyle === 'Modern' || !invoice.templateStyle
+                  ? { backgroundColor: invoice.themeColor || '#FF5238' }
+                  : undefined
+              }
             >
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded bg-[var(--card)] text-[var(--foreground)] font-extrabold flex items-center justify-center text-base shadow">
+                <div
+                  className={`w-10 h-10 rounded font-extrabold flex items-center justify-center text-base shadow ${
+                    invoice.templateStyle === 'Editorial'
+                      ? 'bg-[#1C1917] text-[#FAF7F2]'
+                      : invoice.templateStyle === 'Executive'
+                      ? 'bg-white/10 text-white border border-white/25'
+                      : invoice.templateStyle === 'Obsidian' ||
+                        invoice.templateStyle === 'Classic' ||
+                        invoice.templateStyle === 'Minimal'
+                      ? 'text-white'
+                      : 'bg-white text-slate-900'
+                  }`}
+                  style={
+                    invoice.templateStyle === 'Obsidian' ||
+                    invoice.templateStyle === 'Classic' ||
+                    invoice.templateStyle === 'Minimal'
+                      ? { backgroundColor: invoice.themeColor || '#FF5238' }
+                      : undefined
+                  }
+                >
                   {invoice.businessLogoLetter}
                 </div>
                 <div>
@@ -435,7 +476,18 @@ export const InvoiceGeneratorDemo: React.FC<InvoiceGeneratorDemoProps> = ({
                     onChange={(e) =>
                       setInvoice({ ...invoice, businessName: e.target.value })
                     }
-                    className="bg-transparent font-bold text-lg text-current border-b border-white/30 focus:outline-none w-full"
+                    className={`bg-transparent font-bold text-lg text-current border-b focus:outline-none w-full ${
+                      invoice.templateStyle === 'Editorial' ||
+                      invoice.templateStyle === 'Classic' ||
+                      invoice.templateStyle === 'Minimal'
+                        ? 'border-black/15'
+                        : 'border-white/30'
+                    }`}
+                    style={
+                      invoice.templateStyle === 'Editorial'
+                        ? { fontFamily: "'Lora', Georgia, serif" }
+                        : undefined
+                    }
                   />
                   <input
                     type="text"
@@ -443,14 +495,38 @@ export const InvoiceGeneratorDemo: React.FC<InvoiceGeneratorDemoProps> = ({
                     onChange={(e) =>
                       setInvoice({ ...invoice, businessEmail: e.target.value })
                     }
-                    className="bg-transparent text-xs text-current/80 border-b border-white/20 focus:outline-none w-full mt-1"
+                    className={`bg-transparent text-xs text-current/80 border-b focus:outline-none w-full mt-1 ${
+                      invoice.templateStyle === 'Editorial' ||
+                      invoice.templateStyle === 'Classic' ||
+                      invoice.templateStyle === 'Minimal'
+                        ? 'border-black/10'
+                        : 'border-white/20'
+                    }`}
                   />
                 </div>
               </div>
 
               <div className="text-right">
-                <span className="text-xs uppercase font-semibold text-current/70 block">
-                  INVOICE
+                <span
+                  className={`block ${
+                    invoice.templateStyle === 'Editorial'
+                      ? 'text-xl italic font-medium'
+                      : 'text-xs uppercase font-semibold tracking-widest opacity-80'
+                  }`}
+                  style={
+                    invoice.templateStyle === 'Editorial'
+                      ? {
+                          fontFamily: "'Lora', Georgia, serif",
+                          color: invoice.themeColor || '#7C5E3C',
+                        }
+                      : undefined
+                  }
+                >
+                  {invoice.templateStyle === 'Executive'
+                    ? 'TAX INVOICE'
+                    : invoice.templateStyle === 'Editorial'
+                    ? 'Invoice'
+                    : 'INVOICE'}
                 </span>
                 <input
                   type="text"
@@ -458,7 +534,13 @@ export const InvoiceGeneratorDemo: React.FC<InvoiceGeneratorDemoProps> = ({
                   onChange={(e) =>
                     setInvoice({ ...invoice, invoiceNumber: e.target.value })
                   }
-                  className="bg-transparent font-mono font-bold text-lg text-current text-right border-b border-white/30 focus:outline-none"
+                  className={`bg-transparent font-mono font-bold text-lg text-current text-right border-b focus:outline-none ${
+                    invoice.templateStyle === 'Editorial' ||
+                    invoice.templateStyle === 'Classic' ||
+                    invoice.templateStyle === 'Minimal'
+                      ? 'border-black/15'
+                      : 'border-white/30'
+                  }`}
                 />
               </div>
             </div>
