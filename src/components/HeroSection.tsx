@@ -46,43 +46,43 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   };
 
   return (
-    <section className="relative px-6 pt-10 pb-16 md:pb-24 overflow-hidden bg-grid-mesh">
+    <section className="relative px-4 sm:px-6 pt-7 sm:pt-10 pb-14 md:pb-24 overflow-x-clip bg-grid-mesh">
       {/* Background radial glow */}
-      <div className="absolute top-10 left-1/2 -translate-x-1/2 w-[700px] h-[450px] ambient-glow-warm pointer-events-none -z-10" />
+      <div className="absolute top-10 left-1/2 -translate-x-1/2 w-full max-w-[700px] h-[450px] ambient-glow-warm pointer-events-none -z-10" />
 
       <div className="max-w-6xl mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-12 items-center">
+        <div className="grid grid-cols-1 lg:grid-cols-[1.15fr_0.85fr] gap-9 lg:gap-12 items-center">
           {/* Left Hero Copy */}
-          <div className="space-y-6">
+          <div className="space-y-5 sm:space-y-6">
             {/* Honest positioning eyebrow — zero fake stats or reviews */}
             <div className="flex items-center gap-3 flex-wrap">
-              <div className="inline-flex items-center gap-2 bg-[var(--card)] border border-[var(--border)] rounded-full px-3.5 py-1.5 shadow-xs text-[11px] font-bold text-[var(--foreground)]">
-                <span className="w-2 h-2 rounded-full bg-emerald-500" aria-hidden="true" />
-                <span>{brand.tagline || 'Invoices, paid faster'} · Free PDF · No Signup</span>
+              <div className="inline-flex items-center gap-2 bg-[var(--card)] border border-[var(--border)] rounded-full px-3 py-1.5 shadow-xs text-[11px] font-bold text-[var(--foreground)] max-w-full">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 shrink-0" aria-hidden="true" />
+                <span className="truncate">{brand.tagline || 'Invoices, paid faster'} · Free PDF · No Signup</span>
               </div>
             </div>
 
             {/* Single H1 on Home Page */}
-            <h1 className="text-4xl sm:text-5xl lg:text-[3.25rem] font-extrabold text-[#1A202C] dark:text-white leading-[1.12] tracking-tight">
+            <h1 className="text-[1.95rem] sm:text-5xl lg:text-[3.25rem] font-extrabold text-[#1A202C] dark:text-white leading-[1.12] tracking-tight [text-wrap:balance]">
               Free Online Invoice Generator —{' '}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#FF3366] via-[#FF5722] to-[#FFA000]">
                 No Signup, No Watermark.
               </span>
             </h1>
 
-            <p className="text-[var(--muted-foreground)] text-base sm:text-lg leading-relaxed max-w-xl">
+            <p className="text-[var(--muted-foreground)] text-sm sm:text-lg leading-relaxed max-w-xl">
               Create clean, branded PDF invoices for freelancers, tutors, tailors, photographers, home bakers, and small businesses in India — with optional GST fields and scannable UPI QR codes.
             </p>
 
             {/* Action CTA Buttons */}
-            <div className="flex flex-wrap items-center gap-3.5 pt-2">
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
               <button
                 type="button"
                 onClick={onOpenGenerator}
-                className="btn-pill-dark inline-flex items-center gap-3 pl-6 pr-3 py-3.5 text-sm font-bold cursor-pointer group"
+                className="btn-pill-dark w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-3 pl-6 pr-3 py-3 text-sm font-bold cursor-pointer group"
               >
                 <span>Create Free Invoice Now</span>
-                <span className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-white group-hover:bg-white group-hover:text-black transition-colors">
+                <span className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-white group-hover:bg-white group-hover:text-black transition-colors shrink-0">
                   <ArrowRight className="w-3.5 h-3.5" />
                 </span>
               </button>
@@ -91,9 +91,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 <button
                   type="button"
                   onClick={onOpenDashboard}
-                  className="inline-flex items-center gap-2 px-5 py-3.5 text-sm font-semibold rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--muted)] transition-all cursor-pointer shadow-xs"
+                  className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--muted)] transition-all cursor-pointer shadow-xs"
                 >
-                  <Sparkles className="w-4 h-4 text-orange-500" />
+                  <Sparkles className="w-4 h-4 text-orange-500 shrink-0" />
                   <span>{hero.secondaryCtaText || 'See Dashboard'}</span>
                 </button>
               ) : (
@@ -105,9 +105,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                       onNavigate('/templates');
                     }
                   }}
-                  className="inline-flex items-center gap-2 px-5 py-3.5 text-sm font-semibold rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--muted)] transition-all cursor-pointer shadow-xs"
+                  className="w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-2 px-5 py-3 text-sm font-semibold rounded-full bg-[var(--card)] border border-[var(--border)] text-[var(--foreground)] hover:bg-[var(--muted)] transition-all cursor-pointer shadow-xs"
                 >
-                  <Sparkles className="w-4 h-4 text-orange-500" />
+                  <Sparkles className="w-4 h-4 text-orange-500 shrink-0" />
                   <span>Browse Free Templates</span>
                 </a>
               )}
@@ -141,7 +141,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             {/* Ambient Coral Glow Aura */}
             <div className="absolute -inset-2 rounded-3xl bg-gradient-to-r from-orange-500/20 via-pink-500/15 to-amber-500/20 blur-xl opacity-75 group-hover:opacity-100 transition-opacity" />
 
-            <div className="relative bg-[var(--card)] border border-[var(--border)] rounded-2xl p-6 sm:p-7 shadow-xl">
+            <div className="relative bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 sm:p-7 shadow-xl">
               {/* Quick Search & AI Audit Header with Morphing Mascot */}
               <div className="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-[var(--border)]">
                 <div className="relative flex-1">
@@ -208,13 +208,13 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 {(hero.previewInvoice.items || []).map((item, idx) => (
                   <div
                     key={idx}
-                    className="flex items-center justify-between text-xs py-1 px-2 rounded-md hover:bg-[var(--muted)]/50 transition-colors"
+                    className="flex items-center justify-between gap-2 text-xs py-1 px-2 rounded-md hover:bg-[var(--muted)]/50 transition-colors"
                   >
-                    <span className="font-medium text-[var(--foreground)] flex items-center gap-2">
-                      <span className="w-1.5 h-1.5 rounded-full bg-orange-500"></span>
-                      {item.description}
+                    <span className="font-medium text-[var(--foreground)] flex items-center gap-2 min-w-0 flex-1">
+                      <span className="w-1.5 h-1.5 rounded-full bg-orange-500 shrink-0"></span>
+                      <span className="truncate">{item.description}</span>
                     </span>
-                    <span className="font-mono font-semibold text-[var(--foreground)]">
+                    <span className="font-mono font-semibold text-[var(--foreground)] shrink-0 tabular-nums">
                       {hero.previewInvoice.currencySymbol}
                       {item.amount.toLocaleString()}
                     </span>
@@ -287,9 +287,9 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
         </div>
 
         {/* Platform Core Capabilities & Trust Highlights Strip */}
-        <div className="mt-16 pt-10 border-t border-[var(--border)]/70">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-4xl mx-auto">
-            <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 text-left transition-all duration-300 hover:border-orange-500/40 hover:-translate-y-0.5 group">
+        <div className="mt-12 sm:mt-16 pt-8 sm:pt-10 border-t border-[var(--border)]/70">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 max-w-4xl mx-auto">
+            <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 sm:p-4 text-left transition-all duration-300 hover:border-orange-500/40 hover:-translate-y-0.5 group">
               <div className="w-8 h-8 rounded-xl bg-orange-500/10 text-orange-600 flex items-center justify-center mb-2.5 group-hover:scale-110 transition-transform">
                 <Zap className="w-4 h-4" />
               </div>
@@ -299,7 +299,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </p>
             </div>
 
-            <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 text-left transition-all duration-300 hover:border-orange-500/40 hover:-translate-y-0.5 group">
+            <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 sm:p-4 text-left transition-all duration-300 hover:border-orange-500/40 hover:-translate-y-0.5 group">
               <div className="w-8 h-8 rounded-xl bg-orange-500/10 text-orange-600 flex items-center justify-center mb-2.5 group-hover:scale-110 transition-transform">
                 <Shield className="w-4 h-4" />
               </div>
@@ -309,7 +309,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </p>
             </div>
 
-            <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 text-left transition-all duration-300 hover:border-orange-500/40 hover:-translate-y-0.5 group">
+            <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 sm:p-4 text-left transition-all duration-300 hover:border-orange-500/40 hover:-translate-y-0.5 group">
               <div className="w-8 h-8 rounded-xl bg-orange-500/10 text-orange-600 flex items-center justify-center mb-2.5 group-hover:scale-110 transition-transform">
                 <Sparkles className="w-4 h-4" />
               </div>
@@ -319,7 +319,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
               </p>
             </div>
 
-            <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-4 text-left transition-all duration-300 hover:border-orange-500/40 hover:-translate-y-0.5 group">
+            <div className="bg-[var(--card)] border border-[var(--border)] rounded-2xl p-3.5 sm:p-4 text-left transition-all duration-300 hover:border-orange-500/40 hover:-translate-y-0.5 group">
               <div className="w-8 h-8 rounded-xl bg-orange-500/10 text-orange-600 flex items-center justify-center mb-2.5 group-hover:scale-110 transition-transform">
                 <BrainCircuitIcon size={18} color="#FF5722" strokeWidth={2} />
               </div>

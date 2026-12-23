@@ -149,8 +149,8 @@ export const ROUND3_TEMPLATES: InvoiceTemplateDefinition[] = [
       discountAmount: 0,
       notes:
         'PROFORMA INVOICE (Not a final GST Tax Invoice). 50% advance required to start production; balance before dispatch. Valid for 10 days.',
-      themeColor: '#0F172A',
-      templateStyle: 'Classic',
+      themeColor: '#1E3A8A',
+      templateStyle: 'Executive',
       hideWatermark: true,
     },
   },
@@ -389,8 +389,8 @@ export const ROUND3_TEMPLATES: InvoiceTemplateDefinition[] = [
       discountAmount: 10000,
       notes:
         'QUOTATION VALID FOR 15 DAYS. Payment schedule: 40% booking advance, 40% before factory dispatch, 20% post installation. Appliances & granite countertop excluded unless specified.',
-      themeColor: '#EA580C',
-      templateStyle: 'Modern',
+      themeColor: '#9A3412',
+      templateStyle: 'Editorial',
       hideWatermark: true,
     },
   },
@@ -837,7 +837,7 @@ export const ROUND3_TEMPLATES: InvoiceTemplateDefinition[] = [
       notes:
         'Thank you for ordering with Spice Courtyard Kitchen! 5% Restaurant GST (2.5% CGST + 2.5% SGST) applied as per SAC 996331. Confirm GST rules with your CA.',
       themeColor: '#D97706',
-      templateStyle: 'Classic',
+      templateStyle: 'Executive',
       hideWatermark: true,
     },
   },
@@ -1062,8 +1062,8 @@ export const ROUND3_TEMPLATES: InvoiceTemplateDefinition[] = [
       discountAmount: 4000,
       notes:
         'LR / TRANSPORT BILL · ₹4,000 advance paid at loading (adjusted above). Balance ₹9,500 payable on POD delivery. Note: Confirm GTA GST / Reverse Charge (RCM) applicability with your CA.',
-      themeColor: '#334155',
-      templateStyle: 'Classic',
+      themeColor: '#0EA5E9',
+      templateStyle: 'Obsidian',
       hideWatermark: true,
     },
   },

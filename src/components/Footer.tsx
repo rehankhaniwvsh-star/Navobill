@@ -206,11 +206,11 @@ export const Footer: React.FC<FooterProps> = ({
 
   return (
     <footer className="border-t border-[var(--border)] bg-[var(--card)] transition-colors">
-      <div className="max-w-6xl mx-auto px-6 py-16">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 pt-12 sm:pt-16 pb-safe">
         {/* Top Interactive Band: Rating & Message Bar + Official Instagram Page Showcase */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-8 pb-14 mb-14 border-b border-[var(--border)] items-stretch">
+        <div className="grid grid-cols-1 lg:grid-cols-[1.35fr_1fr] gap-6 sm:gap-8 pb-10 sm:pb-14 mb-10 sm:mb-14 border-b border-[var(--border)] items-stretch">
           {/* Left: Interactive Rating Section with Message Bar */}
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--background)] p-6 sm:p-7 flex flex-col justify-between gap-5">
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--background)] p-5 sm:p-7 flex flex-col justify-between gap-5">
             <div className="space-y-4">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
                 <div>
@@ -245,7 +245,7 @@ export const Footer: React.FC<FooterProps> = ({
                           setSelectedRating(star);
                           setSubmitError(null);
                         }}
-                        className="w-10 h-10 rounded-lg flex items-center justify-center hover:bg-[var(--muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] transition-transform duration-150 hover:scale-105 cursor-pointer"
+                        className="w-11 h-11 rounded-lg flex items-center justify-center hover:bg-[var(--muted)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--primary)] transition-transform duration-150 hover:scale-105 cursor-pointer"
                       >
                         <Star
                           className={`w-5 h-5 transition-colors duration-150 ${
@@ -359,7 +359,7 @@ export const Footer: React.FC<FooterProps> = ({
           </div>
 
           {/* Right: Official Instagram Page Showcase (@navobill.official) */}
-          <div className="rounded-2xl border border-[var(--border)] bg-[var(--background)] p-6 sm:p-7 flex flex-col justify-between gap-6">
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--background)] p-5 sm:p-7 flex flex-col justify-between gap-6">
             <div className="space-y-4">
               <div className="flex items-center justify-between gap-3">
                 <div className="flex items-center gap-3.5 min-w-0">
@@ -427,9 +427,9 @@ export const Footer: React.FC<FooterProps> = ({
         </div>
 
         {/* Navigation Columns */}
-        <div className="grid grid-cols-1 md:grid-cols-[1.6fr_1fr_1fr_1fr] gap-10 mb-12">
+        <div className="grid grid-cols-2 md:grid-cols-[1.6fr_1fr_1fr_1fr] gap-8 sm:gap-10 mb-10 sm:mb-12">
           {/* Column 1: Brand Info */}
-          <div className="space-y-4">
+          <div className="space-y-4 col-span-2 md:col-span-1">
             <BrandLogo
               brandName={brand.brandName || 'Navobill'}
               tagline={brand.tagline || 'Invoices, paid faster'}
@@ -725,7 +725,7 @@ export const Footer: React.FC<FooterProps> = ({
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-8 border-t border-[var(--border)] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--muted-foreground)]">
+        <div className="pt-6 pb-8 sm:pt-8 border-t border-[var(--border)] flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-[var(--muted-foreground)]">
           <p>© {new Date().getFullYear()} {brand.brandName || 'Navobill'}. All rights reserved.</p>
           <div className="flex items-center gap-3">
             <a

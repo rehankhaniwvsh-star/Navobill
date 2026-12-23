@@ -839,7 +839,7 @@ export const HomeAeoOverviewSection: React.FC<HomeAeoOverviewSectionProps> = ({
                         <span>{tpl.badge}</span>
                       </span>
                       <span className="text-[11px] font-mono font-semibold text-[var(--muted-foreground)] shrink-0">
-                        Free PDF
+                        {tpl.sampleInvoice.templateStyle || 'Modern'} · Free
                       </span>
                     </div>
 
@@ -907,7 +907,7 @@ export const HomeAeoOverviewSection: React.FC<HomeAeoOverviewSectionProps> = ({
                           <span>{tpl.badge}</span>
                         </span>
                         <span className="text-[11px] font-mono font-semibold text-[var(--muted-foreground)]">
-                          Free PDF
+                          {tpl.sampleInvoice.templateStyle || 'Modern'} · Free
                         </span>
                       </div>
 

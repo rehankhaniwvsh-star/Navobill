@@ -52,9 +52,19 @@ export const Header: React.FC<HeaderProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
+  // Close mobile drawer on Escape key
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [mobileMenuOpen]);
+
   return (
-    <header className="sticky top-0 z-40 bg-[var(--background)]/85 backdrop-blur-xl border-b border-[var(--border)] transition-all">
-      <div className="max-w-6xl mx-auto px-6 py-3.5 flex items-center justify-between">
+    <header className="sticky top-0 z-40 bg-[var(--background)]/90 backdrop-blur-xl border-b border-[var(--border)] transition-all">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 h-14 sm:h-auto sm:py-3.5 flex items-center justify-between gap-2">
         {/* Brand Logo with Enchanted Receipt Icon & Tagline */}
         <a
           href="/"
@@ -317,140 +327,199 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
         </div>
 
-        {/* Mobile Hamburger Button */}
-        <div className="flex sm:hidden items-center gap-2">
+        {/* Mobile Quick Create + Hamburger Button */}
+        <div className="flex sm:hidden items-center gap-1.5 shrink-0">
           <button
+            type="button"
+            onClick={onOpenGenerator}
+            className="btn-pill-dark inline-flex items-center gap-1.5 px-3 min-h-[38px] text-[11px] font-bold cursor-pointer whitespace-nowrap"
+          >
+            <span>Create</span>
+            <ArrowRight className="w-3 h-3" />
+          </button>
+          <button
+            type="button"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="p-2 text-[var(--foreground)] hover:bg-[var(--muted)] rounded-lg"
+            className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-[var(--foreground)] hover:bg-[var(--muted)] rounded-xl cursor-pointer transition-colors"
             aria-label="Toggle Navigation Menu"
+            aria-expanded={mobileMenuOpen}
           >
             {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
         </div>
       </div>
 
+      {/* Mobile Drawer Backdrop */}
+      {mobileMenuOpen && (
+        <div
+          aria-hidden="true"
+          onClick={() => setMobileMenuOpen(false)}
+          className="fixed inset-0 top-14 z-30 bg-black/40 backdrop-blur-[2px] sm:hidden"
+        />
+      )}
+
       {/* Mobile Dropdown */}
       {mobileMenuOpen && (
-        <div className="sm:hidden border-t border-[var(--border)] bg-[var(--card)] px-6 py-4 space-y-3 shadow-lg">
-          <a
-            href="/invoice-generator"
-            onClick={(e) => {
-              setMobileMenuOpen(false);
-              if (onNavigate) {
-                e.preventDefault();
-                onNavigate('/invoice-generator');
-              }
-            }}
-            className="block text-sm font-semibold text-orange-600 py-1.5"
-          >
-            Free Invoice Generator
-          </a>
-          <a
-            href="/templates"
-            onClick={(e) => {
-              setMobileMenuOpen(false);
-              if (onNavigate) {
-                e.preventDefault();
-                onNavigate('/templates');
-              }
-            }}
-            className="block text-sm font-medium text-[var(--foreground)] py-1.5"
-          >
-            Invoice Templates
-          </a>
-          <a
-            href="/tools"
-            onClick={(e) => {
-              setMobileMenuOpen(false);
-              if (onNavigate) {
-                e.preventDefault();
-                onNavigate('/tools');
-              }
-            }}
-            className="block text-sm font-medium text-[var(--foreground)] py-1.5"
-          >
-            Free GST &amp; UPI Tools
-          </a>
-          <a
-            href="/blog"
-            onClick={(e) => {
-              setMobileMenuOpen(false);
-              if (onNavigate) {
-                e.preventDefault();
-                onNavigate('/blog');
-              }
-            }}
-            className="block text-sm font-medium text-[var(--foreground)] py-1.5"
-          >
-            Blog &amp; GST Guides
-          </a>
-          <a
-            href="/about"
-            onClick={(e) => {
-              setMobileMenuOpen(false);
-              if (onNavigate) {
-                e.preventDefault();
-                onNavigate('/about');
-              }
-            }}
-            className="block text-sm font-medium text-[var(--foreground)] py-1.5"
-          >
-            About
-          </a>
-          <a
-            href="/contact"
-            onClick={(e) => {
-              setMobileMenuOpen(false);
-              if (onNavigate) {
-                e.preventDefault();
-                onNavigate('/contact');
-              }
-            }}
-            className="block text-sm font-medium text-[var(--foreground)] py-1.5"
-          >
-            Contact
-          </a>
-          <div className="pt-2 border-t border-[var(--border)] flex flex-col gap-2">
+        <div className="relative z-40 sm:hidden border-t border-[var(--border)] bg-[var(--card)] px-4 pt-3 pb-safe max-h-[calc(100dvh-3.5rem)] overflow-y-auto shadow-xl">
+          <nav aria-label="Mobile navigation" className="space-y-1">
+            <a
+              href="/invoice-generator"
+              onClick={(e) => {
+                setMobileMenuOpen(false);
+                if (onNavigate) {
+                  e.preventDefault();
+                  onNavigate('/invoice-generator');
+                }
+              }}
+              className={`min-h-[44px] px-3 rounded-xl flex items-center justify-between text-sm transition-colors ${
+                currentPath === '/invoice-generator'
+                  ? 'bg-orange-500/10 text-orange-600 font-bold'
+                  : 'text-orange-600 font-semibold hover:bg-[var(--muted)]'
+              }`}
+            >
+              <span>Free Invoice Generator</span>
+              <ArrowRight className="w-4 h-4 opacity-70" />
+            </a>
+            <a
+              href="/templates"
+              onClick={(e) => {
+                setMobileMenuOpen(false);
+                if (onNavigate) {
+                  e.preventDefault();
+                  onNavigate('/templates');
+                }
+              }}
+              className={`min-h-[44px] px-3 rounded-xl flex items-center text-sm transition-colors ${
+                currentPath.startsWith('/templates')
+                  ? 'bg-[var(--muted)] text-orange-600 font-bold'
+                  : 'text-[var(--foreground)] font-medium hover:bg-[var(--muted)]'
+              }`}
+            >
+              Invoice Templates
+            </a>
+            <a
+              href="/tools"
+              onClick={(e) => {
+                setMobileMenuOpen(false);
+                if (onNavigate) {
+                  e.preventDefault();
+                  onNavigate('/tools');
+                }
+              }}
+              className={`min-h-[44px] px-3 rounded-xl flex items-center text-sm transition-colors ${
+                currentPath.startsWith('/tools')
+                  ? 'bg-[var(--muted)] text-orange-600 font-bold'
+                  : 'text-[var(--foreground)] font-medium hover:bg-[var(--muted)]'
+              }`}
+            >
+              Free GST &amp; UPI Tools
+            </a>
+            <a
+              href="/blog"
+              onClick={(e) => {
+                setMobileMenuOpen(false);
+                if (onNavigate) {
+                  e.preventDefault();
+                  onNavigate('/blog');
+                }
+              }}
+              className={`min-h-[44px] px-3 rounded-xl flex items-center text-sm transition-colors ${
+                currentPath.startsWith('/blog')
+                  ? 'bg-[var(--muted)] text-orange-600 font-bold'
+                  : 'text-[var(--foreground)] font-medium hover:bg-[var(--muted)]'
+              }`}
+            >
+              Blog &amp; GST Guides
+            </a>
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                onOpenPlans();
+              }}
+              className="w-full min-h-[44px] px-3 rounded-xl flex items-center text-sm font-medium text-[var(--foreground)] hover:bg-[var(--muted)] transition-colors text-left cursor-pointer"
+            >
+              Plans &amp; Pricing
+            </button>
+            <a
+              href="/about"
+              onClick={(e) => {
+                setMobileMenuOpen(false);
+                if (onNavigate) {
+                  e.preventDefault();
+                  onNavigate('/about');
+                }
+              }}
+              className={`min-h-[44px] px-3 rounded-xl flex items-center text-sm transition-colors ${
+                currentPath === '/about'
+                  ? 'bg-[var(--muted)] text-orange-600 font-bold'
+                  : 'text-[var(--foreground)] font-medium hover:bg-[var(--muted)]'
+              }`}
+            >
+              About
+            </a>
+            <a
+              href="/contact"
+              onClick={(e) => {
+                setMobileMenuOpen(false);
+                if (onNavigate) {
+                  e.preventDefault();
+                  onNavigate('/contact');
+                }
+              }}
+              className={`min-h-[44px] px-3 rounded-xl flex items-center text-sm transition-colors ${
+                currentPath === '/contact'
+                  ? 'bg-[var(--muted)] text-orange-600 font-bold'
+                  : 'text-[var(--foreground)] font-medium hover:bg-[var(--muted)]'
+              }`}
+            >
+              Contact
+            </a>
+          </nav>
+
+          <div className="mt-3 pt-3 pb-4 border-t border-[var(--border)] flex flex-col gap-2.5">
             {isAuthenticated && currentUser ? (
-              <div className="p-3 bg-[var(--muted)]/50 rounded-xl border border-[var(--border)] space-y-2">
+              <div className="p-3 bg-[var(--muted)]/50 rounded-xl border border-[var(--border)] space-y-2.5">
                 <div className="flex items-center gap-2.5">
                   {currentUser.avatarUrl ? (
                     <img
                       src={currentUser.avatarUrl}
                       alt={`${currentUser.name} profile photo`}
-                      width={32}
-                      height={32}
+                      width={36}
+                      height={36}
                       loading="lazy"
                       decoding="async"
                       referrerPolicy="no-referrer"
-                      className="w-8 h-8 rounded-full object-cover"
+                      className="w-9 h-9 rounded-full object-cover shrink-0"
                     />
                   ) : (
-                    <div className="w-8 h-8 rounded-full bg-orange-600 text-white font-bold flex items-center justify-center text-xs">
+                    <div className="w-9 h-9 rounded-full bg-orange-600 text-white font-bold flex items-center justify-center text-xs shrink-0">
                       {currentUser.name.charAt(0)}
                     </div>
                   )}
-                  <div className="overflow-hidden">
+                  <div className="overflow-hidden min-w-0 flex-1">
                     <div className="text-xs font-bold text-[var(--foreground)] truncate">{currentUser.name}</div>
                     <div className="text-[11px] text-[var(--muted-foreground)] truncate font-mono">{currentUser.email}</div>
                   </div>
                 </div>
-                <div className="flex items-center gap-2 pt-1">
+                <div className="flex items-center gap-2">
                   <button
+                    type="button"
                     onClick={() => {
                       setMobileMenuOpen(false);
                       onOpenDashboard();
                     }}
-                    className="flex-1 py-1.5 px-2.5 bg-[var(--card)] border border-[var(--border)] text-xs font-semibold rounded-lg text-center"
+                    className="flex-1 min-h-[44px] px-3 bg-[var(--card)] border border-[var(--border)] text-xs font-semibold rounded-xl text-center cursor-pointer"
                   >
                     Dashboard
                   </button>
                   <button
+                    type="button"
                     onClick={() => {
                       setMobileMenuOpen(false);
                       signOut();
                     }}
-                    className="py-1.5 px-2.5 bg-rose-50 text-rose-600 border border-rose-200 text-xs font-semibold rounded-lg"
+                    className="min-h-[44px] px-3.5 bg-rose-50 dark:bg-rose-950/30 text-rose-600 border border-rose-200 dark:border-rose-900/40 text-xs font-semibold rounded-xl cursor-pointer"
                   >
                     Sign Out
                   </button>
@@ -458,11 +527,12 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
             ) : (
               <button
+                type="button"
                 onClick={() => {
                   setMobileMenuOpen(false);
                   openAuthModal('signin');
                 }}
-                className="w-full py-2.5 bg-white text-zinc-900 border border-zinc-200 text-xs font-bold rounded-xl flex items-center justify-center gap-2 shadow-xs"
+                className="w-full min-h-[46px] bg-white dark:bg-zinc-900 text-zinc-900 dark:text-zinc-100 border border-zinc-200 dark:border-zinc-700 text-xs font-bold rounded-xl flex items-center justify-center gap-2 shadow-xs cursor-pointer"
               >
                 <User className="w-4 h-4 text-orange-600" />
                 <span>Sign In / Create Account</span>
@@ -470,11 +540,12 @@ export const Header: React.FC<HeaderProps> = ({
             )}
 
             <button
+              type="button"
               onClick={() => {
                 setMobileMenuOpen(false);
                 onOpenGenerator();
               }}
-              className="btn-pill-dark w-full justify-center inline-flex items-center gap-2 py-2.5 text-xs font-bold"
+              className="btn-pill-dark w-full min-h-[46px] justify-center inline-flex items-center gap-2 text-xs font-bold cursor-pointer"
             >
               <span>Create Invoice Now</span>
               <ArrowRight className="w-3.5 h-3.5" />

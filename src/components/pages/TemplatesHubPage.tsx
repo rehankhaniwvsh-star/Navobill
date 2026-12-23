@@ -47,8 +47,8 @@ export const TemplatesHubPage: React.FC<TemplatesHubPageProps> = ({
   return (
     <main className="min-h-[75vh] bg-[var(--background)] text-[var(--foreground)]">
       {/* Breadcrumb + Hero Header */}
-      <section className="px-5 sm:px-6 pt-8 pb-12 border-b border-[var(--border)] bg-grid-mesh">
-        <div className="max-w-6xl mx-auto space-y-6">
+      <section className="px-4 sm:px-6 pt-7 sm:pt-8 pb-10 sm:pb-12 border-b border-[var(--border)] bg-grid-mesh">
+        <div className="max-w-6xl mx-auto space-y-5 sm:space-y-6">
           <nav aria-label="Breadcrumb" className="text-xs text-[var(--muted-foreground)]">
             <ol className="flex items-center gap-1.5 flex-wrap">
               <li>
@@ -73,7 +73,7 @@ export const TemplatesHubPage: React.FC<TemplatesHubPageProps> = ({
             <p className="text-xs font-bold uppercase tracking-wider text-orange-600">
               Free India-Ready Formats · No Signup · No Watermark
             </p>
-            <h1 className="text-3xl sm:text-4xl lg:text-[2.75rem] font-extrabold tracking-tight leading-[1.14] text-[#1A202C] dark:text-white">
+            <h1 className="text-[1.9rem] sm:text-4xl lg:text-[2.75rem] font-extrabold tracking-tight leading-[1.14] text-[#1A202C] dark:text-white [text-wrap:balance]">
               {meta.h1}
             </h1>
             <p className="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed">
@@ -84,14 +84,14 @@ export const TemplatesHubPage: React.FC<TemplatesHubPageProps> = ({
       </section>
 
       {/* Premium Design Styles Showcase Gallery */}
-      <section className="px-5 sm:px-6 pt-12 sm:pt-14 pb-4">
+      <section className="px-4 sm:px-6 pt-10 sm:pt-14 pb-4">
         <div className="max-w-6xl mx-auto space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[var(--border)] pb-5">
             <div className="space-y-1.5 max-w-2xl">
               <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-amber-700 dark:text-amber-400">
                 Design Styles Gallery · Ready for A4 PDF &amp; PNG
               </p>
-              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--foreground)]">
+              <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--foreground)] [text-wrap:balance]">
                 Choose a Premium Invoice Style
               </h2>
               <p className="text-xs sm:text-sm text-[var(--muted-foreground)] leading-relaxed">
@@ -99,7 +99,7 @@ export const TemplatesHubPage: React.FC<TemplatesHubPageProps> = ({
               </p>
             </div>
 
-            <div className="inline-flex items-center rounded-xl border border-[var(--border)] bg-[var(--card)] p-1 shrink-0 self-start sm:self-auto">
+            <div className="flex items-center rounded-xl border border-[var(--border)] bg-[var(--card)] p-1 shrink-0 max-w-full overflow-x-auto no-scrollbar self-start sm:self-auto">
               {(['All', 'Premium', 'Essential'] as const).map((tab) => {
                 const active = styleFilter === tab;
                 return (
@@ -107,7 +107,7 @@ export const TemplatesHubPage: React.FC<TemplatesHubPageProps> = ({
                     key={tab}
                     type="button"
                     onClick={() => setStyleFilter(tab)}
-                    className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+                    className={`min-h-[38px] px-3.5 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
                       active
                         ? 'bg-[var(--foreground)] text-[var(--background)]'
                         : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
@@ -176,7 +176,7 @@ export const TemplatesHubPage: React.FC<TemplatesHubPageProps> = ({
                         onNavigate(`/invoice-generator?style=${styleMeta.id}`);
                       }
                     }}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--foreground)] hover:opacity-90 text-[var(--background)] text-xs font-bold transition-opacity cursor-pointer whitespace-nowrap"
+                    className="min-h-[40px] inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[var(--foreground)] hover:opacity-90 text-[var(--background)] text-xs font-bold transition-opacity cursor-pointer whitespace-nowrap shrink-0"
                   >
                     <span>Use This Style</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -189,18 +189,20 @@ export const TemplatesHubPage: React.FC<TemplatesHubPageProps> = ({
       </section>
 
       {/* Reusable Industry Templates Grid */}
-      <section className="px-5 sm:px-6 py-12 sm:py-16">
+      <section className="px-4 sm:px-6 py-12 sm:py-16">
         <div className="max-w-6xl mx-auto">
           <div className="mb-8 space-y-1.5">
             <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-orange-600">
-              Pre-Filled Formats by Profession
+              Pre-Filled Formats by Profession · 6 Distinct Invoice Styles
             </p>
-            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--foreground)]">
+            <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--foreground)] [text-wrap:balance]">
               Ready-Made Industry Templates
             </h2>
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
             {INVOICE_TEMPLATES.map((tpl) => {
+              const sampleStyle = tpl.sampleInvoice.templateStyle || 'Modern';
+              const accent = tpl.sampleInvoice.themeColor || '#FF5238';
               const sampleSubtotal = tpl.sampleInvoice.items.reduce(
                 (acc, item) => acc + item.quantity * item.rate,
                 0
@@ -214,21 +216,21 @@ export const TemplatesHubPage: React.FC<TemplatesHubPageProps> = ({
               return (
                 <article
                   key={tpl.slug}
-                  className="group rounded-2xl border border-[var(--border)] bg-[var(--card)] p-6 flex flex-col justify-between gap-5 hover:border-orange-500/40 hover:shadow-lg transition-all"
+                  className="group rounded-2xl border border-[var(--border)] bg-[var(--card)] p-4 sm:p-6 flex flex-col justify-between gap-4 sm:gap-5 hover:border-orange-500/40 hover:shadow-lg transition-all"
                 >
                   <div className="space-y-4">
                     <div className="flex items-center justify-between gap-2">
-                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-orange-600 bg-orange-500/10 border border-orange-500/20 px-2.5 py-1 rounded-md">
-                        <FileText className="w-3.5 h-3.5" />
-                        <span>{tpl.badge}</span>
+                      <span className="inline-flex items-center gap-1.5 text-[11px] font-bold text-orange-600 bg-orange-500/10 border border-orange-500/20 px-2.5 py-1 rounded-md truncate">
+                        <FileText className="w-3.5 h-3.5 shrink-0" />
+                        <span className="truncate">{tpl.badge}</span>
                       </span>
-                      <span className="text-[11px] font-mono text-[var(--muted-foreground)]">
-                        PDF · ₹0
+                      <span className="text-[11px] font-mono text-[var(--muted-foreground)] shrink-0">
+                        {sampleStyle} · ₹0
                       </span>
                     </div>
 
                     <div>
-                      <h2 className="text-lg font-extrabold text-[var(--foreground)] group-hover:text-orange-600 transition-colors">
+                      <h2 className="text-lg font-extrabold text-[var(--foreground)] group-hover:text-orange-600 transition-colors leading-snug">
                         <a
                           href={tpl.path}
                           onClick={(e) => handleLinkClick(e, tpl.path)}
@@ -236,38 +238,178 @@ export const TemplatesHubPage: React.FC<TemplatesHubPageProps> = ({
                           {tpl.name}
                         </a>
                       </h2>
-                      <p className="text-xs text-[var(--muted-foreground)] mt-1">
+                      <p className="text-xs text-[var(--muted-foreground)] mt-1 leading-relaxed">
                         Best for: {tpl.audience}
                       </p>
                     </div>
 
-                    {/* Mini Live Preview Snapshot */}
-                    <div className="rounded-xl border border-[var(--border)] bg-[var(--background)] p-3.5 space-y-2 text-xs">
-                      <div className="flex items-center justify-between border-b border-[var(--border)] pb-2">
-                        <span className="font-bold text-[var(--foreground)] truncate">
-                          {tpl.sampleInvoice.businessName}
-                        </span>
-                        <span className="font-mono text-[10px] text-orange-600 font-bold shrink-0">
-                          {tpl.sampleInvoice.invoiceNumber}
-                        </span>
-                      </div>
-                      <div className="space-y-1 text-[11px] text-[var(--muted-foreground)]">
-                        {tpl.sampleInvoice.items.slice(0, 2).map((item) => (
-                          <div key={item.id} className="flex items-center justify-between gap-2">
-                            <span className="truncate">{item.description}</span>
-                            <span className="font-mono text-[var(--foreground)] shrink-0">
+                    {/* Mini Live Styled Invoice Snapshot — reflects each template's real layout */}
+                    <div
+                      className={`rounded-xl overflow-hidden text-xs shadow-xs ${
+                        sampleStyle === 'Editorial'
+                          ? 'border border-[#DDD5C7] bg-[#FFFFFF]'
+                          : 'border border-slate-200 dark:border-slate-700/80 bg-white dark:bg-[#17171f]'
+                      }`}
+                    >
+                      {sampleStyle === 'Executive' ? (
+                        <div
+                          className="px-3.5 py-2.5 bg-[#0F172A] text-white flex items-center justify-between gap-2"
+                          style={{ borderBottom: `3px solid ${accent}` }}
+                        >
+                          <div className="min-w-0">
+                            <div className="font-bold text-[11.5px] truncate">
+                              {tpl.sampleInvoice.businessName}
+                            </div>
+                            <div className="text-[9.5px] text-slate-300 uppercase tracking-wider">
+                              Executive Layout
+                            </div>
+                          </div>
+                          <span
+                            className="font-mono text-[10px] font-bold shrink-0 tabular-nums"
+                            style={{ color: accent }}
+                          >
+                            {tpl.sampleInvoice.invoiceNumber}
+                          </span>
+                        </div>
+                      ) : sampleStyle === 'Editorial' ? (
+                        <div className="px-3.5 py-2.5 bg-[#FAF7F2] border-b border-[#D6CFC2] flex items-end justify-between gap-2">
+                          <div className="min-w-0">
+                            <div
+                              className="font-semibold text-[13px] text-[#1C1917] leading-tight truncate"
+                              style={{ fontFamily: "'Lora', Georgia, serif" }}
+                            >
+                              {tpl.sampleInvoice.businessName}
+                            </div>
+                            <div className="text-[9px] uppercase tracking-[0.16em] text-[#78716C] mt-0.5">
+                              {tpl.sampleInvoice.invoiceNumber}
+                            </div>
+                          </div>
+                          <span
+                            className="italic text-[12px] shrink-0 leading-none"
+                            style={{ fontFamily: "'Lora', Georgia, serif", color: accent }}
+                          >
+                            Invoice
+                          </span>
+                        </div>
+                      ) : sampleStyle === 'Obsidian' ? (
+                        <div className="px-3.5 py-2.5 bg-[#111827] text-white flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span
+                              className="w-5 h-5 rounded text-[9px] font-extrabold text-white flex items-center justify-center shrink-0"
+                              style={{ backgroundColor: accent }}
+                            >
+                              {tpl.sampleInvoice.businessLogoLetter || 'N'}
+                            </span>
+                            <div className="min-w-0">
+                              <div className="font-bold text-[11px] truncate">
+                                {tpl.sampleInvoice.businessName}
+                              </div>
+                              <div className="font-mono text-[9.5px] text-slate-400 truncate">
+                                {tpl.sampleInvoice.invoiceNumber}
+                              </div>
+                            </div>
+                          </div>
+                          <div className="rounded bg-white/10 border border-white/15 px-2 py-1 text-right shrink-0">
+                            <div className="font-mono text-[10px] font-bold text-white tabular-nums">
                               {tpl.sampleInvoice.currency}
-                              {(item.quantity * item.rate).toLocaleString('en-IN')}
+                              {grandTotal.toLocaleString('en-IN')}
+                            </div>
+                          </div>
+                        </div>
+                      ) : sampleStyle === 'Modern' ? (
+                        <div
+                          className="px-3.5 py-2.5 text-white flex items-center justify-between gap-2"
+                          style={{ backgroundColor: accent }}
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="w-5 h-5 rounded bg-white/20 text-[9px] font-extrabold flex items-center justify-center shrink-0">
+                              {tpl.sampleInvoice.businessLogoLetter || 'N'}
+                            </span>
+                            <span className="font-bold text-[11.5px] truncate">
+                              {tpl.sampleInvoice.businessName}
                             </span>
                           </div>
-                        ))}
-                      </div>
-                      <div className="pt-2 border-t border-[var(--border)] flex items-center justify-between font-bold text-[var(--foreground)]">
-                        <span className="text-[11px] text-[var(--muted-foreground)]">Sample Total</span>
-                        <span className="font-mono">
-                          {tpl.sampleInvoice.currency}
-                          {grandTotal.toLocaleString('en-IN')}
-                        </span>
+                          <span className="font-mono text-[10px] opacity-90 shrink-0 tabular-nums">
+                            {tpl.sampleInvoice.invoiceNumber}
+                          </span>
+                        </div>
+                      ) : sampleStyle === 'Classic' ? (
+                        <div
+                          className="px-3.5 py-2.5 bg-white dark:bg-[#17171f] flex items-center justify-between gap-2"
+                          style={{ borderBottom: `2px solid ${accent}` }}
+                        >
+                          <div className="min-w-0">
+                            <div className="font-serif font-bold text-[12px] text-slate-900 dark:text-slate-100 truncate">
+                              {tpl.sampleInvoice.businessName}
+                            </div>
+                            <div className="text-[9.5px] text-slate-500 dark:text-slate-400 truncate">
+                              {tpl.sampleInvoice.gstNumber
+                                ? `GSTIN ${tpl.sampleInvoice.gstNumber.slice(0, 10)}…`
+                                : 'Classic Letterhead'}
+                            </div>
+                          </div>
+                          <span
+                            className="px-1.5 py-0.5 rounded font-mono text-[9.5px] font-bold text-white shrink-0 tabular-nums"
+                            style={{ backgroundColor: accent }}
+                          >
+                            {tpl.sampleInvoice.invoiceNumber}
+                          </span>
+                        </div>
+                      ) : (
+                        <div className="px-3.5 py-2.5 bg-white dark:bg-[#17171f] border-b border-slate-200 dark:border-slate-700 flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span
+                              className="w-2.5 h-2.5 rounded-full shrink-0"
+                              style={{ backgroundColor: accent }}
+                            />
+                            <span className="font-bold text-[11.5px] text-slate-900 dark:text-slate-100 truncate">
+                              {tpl.sampleInvoice.businessName}
+                            </span>
+                          </div>
+                          <span className="font-mono text-[10px] text-slate-500 dark:text-slate-400 shrink-0 tabular-nums">
+                            {tpl.sampleInvoice.invoiceNumber}
+                          </span>
+                        </div>
+                      )}
+
+                      <div className="p-3.5 space-y-2">
+                        <div className="space-y-1 text-[11px] text-slate-600 dark:text-slate-300">
+                          {tpl.sampleInvoice.items.slice(0, 2).map((item) => (
+                            <div key={item.id} className="flex items-center justify-between gap-2">
+                              <span className="truncate min-w-0 flex-1">{item.description}</span>
+                              <span className="font-mono text-slate-900 dark:text-slate-100 font-semibold shrink-0 tabular-nums">
+                                {tpl.sampleInvoice.currency}
+                                {(item.quantity * item.rate).toLocaleString('en-IN')}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                        <div
+                          className={`pt-2 flex items-center justify-between font-bold ${
+                            sampleStyle === 'Editorial'
+                              ? 'border-t border-[#1C1917] text-[#1C1917]'
+                              : 'border-t border-slate-200 dark:border-slate-700 text-slate-900 dark:text-white'
+                          }`}
+                        >
+                          <span className="text-[10.5px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">
+                            Sample Total
+                          </span>
+                          <span
+                            className={`font-mono tabular-nums ${
+                              sampleStyle === 'Executive'
+                                ? 'px-2 py-0.5 rounded bg-[#0F172A] text-white text-[11px]'
+                                : ''
+                            }`}
+                            style={
+                              sampleStyle === 'Editorial'
+                                ? { fontFamily: "'Lora', Georgia, serif" }
+                                : undefined
+                            }
+                          >
+                            {tpl.sampleInvoice.currency}
+                            {grandTotal.toLocaleString('en-IN')}
+                          </span>
+                        </div>
                       </div>
                     </div>
 
@@ -281,22 +423,22 @@ export const TemplatesHubPage: React.FC<TemplatesHubPageProps> = ({
                     </ul>
                   </div>
 
-                  <div className="flex items-center gap-2.5 pt-2 border-t border-[var(--border)]">
+                  <div className="flex items-center gap-2 pt-2.5 border-t border-[var(--border)]">
                     <button
                       type="button"
                       onClick={() => onUseTemplate(tpl)}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-[var(--foreground)] hover:opacity-90 text-[var(--background)] text-xs font-bold transition-opacity cursor-pointer whitespace-nowrap"
+                      className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-[var(--foreground)] hover:opacity-90 text-[var(--background)] text-xs font-bold transition-opacity cursor-pointer whitespace-nowrap"
                     >
-                      <Sparkles className="w-3.5 h-3.5 text-orange-400" />
+                      <Sparkles className="w-3.5 h-3.5 text-orange-400 shrink-0" />
                       <span>Use Free</span>
                     </button>
                     <a
                       href={tpl.path}
                       onClick={(e) => handleLinkClick(e, tpl.path)}
-                      className="inline-flex items-center justify-center gap-1 px-3.5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--muted)] text-xs font-semibold text-[var(--foreground)] transition-colors whitespace-nowrap"
+                      className="min-h-[42px] inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl border border-[var(--border)] bg-[var(--background)] hover:bg-[var(--muted)] text-xs font-semibold text-[var(--foreground)] transition-colors whitespace-nowrap shrink-0"
                     >
-                      <span>Preview &amp; Guide</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                      <span>Guide</span>
+                      <ArrowRight className="w-3.5 h-3.5 shrink-0" />
                     </a>
                   </div>
                 </article>
@@ -313,7 +455,7 @@ export const TemplatesHubPage: React.FC<TemplatesHubPageProps> = ({
       </section>
 
       {/* Template Hub FAQs */}
-      <section className="px-5 sm:px-6 py-12 sm:py-16 border-t border-[var(--border)] bg-[var(--card)]">
+      <section className="px-4 sm:px-6 py-12 sm:py-16 border-t border-[var(--border)] bg-[var(--card)]">
         <div className="max-w-3xl mx-auto space-y-6">
           <div className="space-y-2">
             <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--foreground)]">

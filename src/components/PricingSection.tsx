@@ -56,16 +56,16 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
   return (
     <section
       id="pricing"
-      className="py-24 border-t border-[var(--border)] bg-[var(--background)]"
+      className="py-14 sm:py-24 border-t border-[var(--border)] bg-[var(--background)]"
     >
-      <div className="max-w-6xl mx-auto px-6 space-y-10">
+      <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8 sm:space-y-10">
         {/* Section Header + Currency / Cycle Controls */}
         <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-6">
           <div className="max-w-xl space-y-3">
             <span className="inline-block text-xs font-bold uppercase tracking-[0.14em] text-[var(--primary)]">
               Transparent Pricing
             </span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-[var(--foreground)] tracking-tight">
+            <h2 className="text-[1.75rem] sm:text-4xl font-extrabold text-[var(--foreground)] tracking-tight leading-[1.15] [text-wrap:balance]">
               Start free. Upgrade only when your invoicing outgrows limits.
             </h2>
             <p className="text-sm sm:text-base text-[var(--muted-foreground)] leading-relaxed">
@@ -79,7 +79,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
           </div>
 
           {/* Right Controls: Currency Switch + Billing Cycle Switch */}
-          <div className="flex flex-wrap items-center gap-3 shrink-0">
+          <div className="flex flex-wrap items-center gap-2.5 sm:gap-3 w-full lg:w-auto shrink-0">
             <div
               className="inline-flex items-center p-1 rounded-xl bg-[var(--muted)] border border-[var(--border)]"
               role="group"
@@ -224,7 +224,7 @@ export const PricingSection: React.FC<PricingSectionProps> = ({
             <button
               type="button"
               onClick={onOpenPlansPage}
-              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--muted)] text-xs font-bold text-[var(--foreground)] transition-colors cursor-pointer whitespace-nowrap shadow-xs"
+              className="w-full sm:w-auto min-h-[44px] inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-[var(--border)] bg-[var(--card)] hover:bg-[var(--muted)] text-xs font-bold text-[var(--foreground)] transition-colors cursor-pointer shadow-xs"
             >
               <Layers className="w-3.5 h-3.5 text-[var(--primary)]" />
               <span>Open Plans Page &amp; Detailed Feature Comparison</span>

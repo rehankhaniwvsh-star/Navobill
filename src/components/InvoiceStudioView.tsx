@@ -28,6 +28,8 @@ import {
   CreditCard,
   Sparkles,
   Users,
+  Eye,
+  Save,
 } from 'lucide-react';
 import { downloadInvoicePdf, downloadInvoicePng } from '../utils/pdfExport';
 import { buildUpiUri, generateUpiQrDataUrl } from '../utils/upi';
@@ -186,6 +188,7 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
   });
 
   const [studioMode, setStudioMode] = useState<StudioMode>('form');
+  const [mobilePane, setMobilePane] = useState<'edit' | 'preview'>('edit');
   const [activeTab, setActiveTab] = useState<FormTab>('business');
   const [savedDrawerOpen, setSavedDrawerOpen] = useState(false);
   const [savedSearch, setSavedSearch] = useState('');
@@ -596,18 +599,18 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
   const labelClass = 'block text-[11px] font-semibold text-[var(--foreground)] mb-1';
 
   return (
-    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] font-sans pb-16">
+    <div className="min-h-screen bg-[var(--background)] text-[var(--foreground)] font-sans pb-24 lg:pb-16 overflow-x-clip">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-5 right-5 z-50 bg-[var(--foreground)] text-[var(--background)] text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2">
+        <div className="fixed bottom-20 lg:bottom-5 left-3 right-3 sm:left-auto sm:right-5 z-50 bg-[var(--foreground)] text-[var(--background)] text-xs font-semibold px-4 py-2.5 rounded-xl shadow-xl flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-          <span>{toastMessage}</span>
+          <span className="truncate">{toastMessage}</span>
         </div>
       )}
 
       {/* Studio Dedicated Top Navigation Bar */}
       <header className="sticky top-0 z-40 bg-[var(--card)]/95 backdrop-blur-md border-b border-[var(--border)]">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 h-14 flex items-center justify-between gap-3">
+        <div className="max-w-[1440px] mx-auto px-3 sm:px-6 h-14 flex items-center justify-between gap-2 sm:gap-3">
           {/* Left: Brand Logo returning to Landing */}
           <button
             type="button"
@@ -659,7 +662,7 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
 
               {/* Saved Invoices Switcher Popover */}
               {savedDrawerOpen && (
-                <div className="absolute left-1/2 -translate-x-1/2 sm:left-0 sm:translate-x-0 mt-2 w-80 sm:w-96 bg-[var(--card)] border border-[var(--border)] rounded-xl shadow-2xl p-3 z-50 space-y-2.5">
+                <div className="fixed inset-x-3 top-[60px] sm:inset-x-auto sm:top-auto sm:absolute sm:left-0 sm:mt-2 w-auto sm:w-96 bg-[var(--card)] border border-[var(--border)] rounded-xl shadow-2xl p-3 z-50 space-y-2.5">
                   <div className="flex items-center justify-between pb-1.5 border-b border-[var(--border)]">
                     <span className="text-xs font-bold text-[var(--foreground)]">
                       Saved Invoices ({invoices.length})
@@ -806,10 +809,11 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                 }
                 onCreateNew();
               }}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-bold bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] shadow-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 sm:px-3.5 py-2 min-h-[38px] rounded-lg text-xs font-bold bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] shadow-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <FileText className="w-3.5 h-3.5" />
-              <span>New Invoice</span>
+              <span className="hidden sm:inline">New Invoice</span>
+              <span className="sm:hidden">New</span>
             </button>
           </div>
         </div>
@@ -901,9 +905,45 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
           </div>
         )}
 
+        {/* Mobile Segmented Toggle: Edit Form | Live Preview (< lg) */}
+        <div
+          role="tablist"
+          aria-label="Editor view switcher"
+          className="lg:hidden grid grid-cols-2 gap-1 p-1 rounded-xl bg-[var(--card)] border border-[var(--border)] shadow-xs"
+        >
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobilePane === 'edit'}
+            onClick={() => setMobilePane('edit')}
+            className={`min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+              mobilePane === 'edit'
+                ? 'bg-[var(--foreground)] text-[var(--background)] shadow-xs'
+                : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+            }`}
+          >
+            <FileText className="w-3.5 h-3.5" />
+            <span>Edit Form</span>
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mobilePane === 'preview'}
+            onClick={() => setMobilePane('preview')}
+            className={`min-h-[42px] inline-flex items-center justify-center gap-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer whitespace-nowrap ${
+              mobilePane === 'preview'
+                ? 'bg-[var(--foreground)] text-[var(--background)] shadow-xs'
+                : 'text-[var(--muted-foreground)] hover:text-[var(--foreground)]'
+            }`}
+          >
+            <Eye className="w-3.5 h-3.5" />
+            <span>Live Preview</span>
+          </button>
+        </div>
+
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* LEFT COLUMN: Form / Customize Controls */}
-          <div className="lg:col-span-6 space-y-4">
+          <div className={`lg:col-span-6 space-y-4 ${mobilePane === 'edit' ? 'block' : 'hidden'} lg:block`}>
             {/* Top Mode Toggle: Invoice Form | Customize */}
             <div className="bg-[var(--muted)] p-1 rounded-xl border border-[var(--border)] grid grid-cols-2 gap-1">
               <button
@@ -2211,10 +2251,10 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
           </div>
 
           {/* RIGHT COLUMN: Export Action Bar & Live Preview Sheet */}
-          <div className="lg:col-span-6 lg:sticky lg:top-20 space-y-3">
+          <div className={`lg:col-span-6 lg:sticky lg:top-20 space-y-3 ${mobilePane === 'preview' ? 'block' : 'hidden'} lg:block`}>
             {/* Top Export Toolbar */}
-            <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-1.5 shadow-xs flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-1.5">
+            <div className="bg-[var(--card)] border border-[var(--border)] rounded-xl p-1.5 shadow-xs flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
                 <button
                   type="button"
                   onClick={handleDownloadPdf}
@@ -2528,7 +2568,7 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
                       </div>
                     </div>
 
-                    <div className="rounded-xl bg-white/[0.06] border border-white/15 px-5 py-3.5 text-right shrink-0 min-w-[170px]">
+                    <div className="rounded-xl bg-white/[0.06] border border-white/15 px-4 sm:px-5 py-3 sm:py-3.5 text-left sm:text-right shrink-0 w-full sm:w-auto sm:min-w-[170px]">
                       <div className="text-[9.5px] font-bold uppercase tracking-[0.18em] text-slate-400">
                         Amount Due
                       </div>
@@ -3360,6 +3400,57 @@ export const InvoiceStudioView: React.FC<InvoiceStudioViewProps> = ({
           </div>
         </div>
       </main>
+
+      {/* Slim Mobile Sticky Bottom Action Bar (< lg) */}
+      <div className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-[var(--card)]/95 backdrop-blur-md border-t border-[var(--border)] px-3 pt-2 pb-safe">
+        <div className="flex items-center gap-2 pb-2">
+          <button
+            type="button"
+            onClick={() => {
+              const next = mobilePane === 'edit' ? 'preview' : 'edit';
+              setMobilePane(next);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-bold text-[var(--foreground)] cursor-pointer whitespace-nowrap"
+          >
+            {mobilePane === 'edit' ? (
+              <>
+                <Eye className="w-3.5 h-3.5 text-[var(--primary)]" />
+                <span>Preview</span>
+              </>
+            ) : (
+              <>
+                <FileText className="w-3.5 h-3.5 text-[var(--primary)]" />
+                <span>Edit Form</span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleSave}
+            disabled={savingDraft}
+            className="min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3.5 rounded-xl border border-[var(--border)] bg-[var(--background)] text-xs font-bold text-[var(--foreground)] cursor-pointer whitespace-nowrap disabled:opacity-60"
+          >
+            <Save className="w-3.5 h-3.5 text-[var(--muted-foreground)]" />
+            <span>{savingDraft ? 'Saving' : 'Save'}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={handleDownloadPdf}
+            disabled={downloadingPdf}
+            className="flex-1 min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3 rounded-xl bg-[var(--primary)] hover:bg-[var(--primary-hover)] text-[var(--primary-foreground)] text-xs font-bold shadow-xs cursor-pointer whitespace-nowrap disabled:opacity-60"
+          >
+            {downloadingPdf ? (
+              <Clock className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <FileText className="w-3.5 h-3.5" />
+            )}
+            <span>{downloadingPdf ? 'PDF...' : 'Download PDF'}</span>
+          </button>
+        </div>
+      </div>
 
       {/* UPI Payment Modal */}
       <UpiPaymentModal
