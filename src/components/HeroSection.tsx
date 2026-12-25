@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Mascot } from 'page-mascot';
 import { HeroData, BrandSettings } from '../types';
 import { ArrowRight, Check, Star, Sparkles, Zap, Shield, Search, Sliders, QrCode } from 'lucide-react';
@@ -32,25 +32,6 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [aiAudited, setAiAudited] = useState(false);
   const [mascotMode, setMascotMode] = useState<MascotMode>('blob');
-  const [isDesktop, setIsDesktop] = useState<boolean>(true);
-  const [isTouchDevice, setIsTouchDevice] = useState<boolean>(false);
-  const [mascotTapped, setMascotTapped] = useState<boolean>(false);
-
-  useEffect(() => {
-    const desktopMq = window.matchMedia('(min-width: 768px)');
-    const touchMq = window.matchMedia('(pointer: coarse)');
-    const sync = () => {
-      setIsDesktop(desktopMq.matches);
-      setIsTouchDevice(touchMq.matches);
-    };
-    sync();
-    desktopMq.addEventListener('change', sync);
-    touchMq.addEventListener('change', sync);
-    return () => {
-      desktopMq.removeEventListener('change', sync);
-      touchMq.removeEventListener('change', sync);
-    };
-  }, []);
 
   const toggleStatus = () => {
     if (invoiceStatus === 'Paid') {
@@ -95,32 +76,16 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
             </p>
 
             {/* Action CTA Buttons */}
-            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-end gap-3 pt-[58px] md:pt-[86px]">
-              <div className="relative w-full sm:w-auto">
-                {/* Fox peeking behind the top-right edge of the primary button */}
-                <div className="absolute right-3 md:right-4 bottom-[calc(100%-24px)] md:bottom-[calc(100%-36px)] z-0 flex items-end gap-1.5 pointer-events-none">
-                  {isTouchDevice && !mascotTapped && (
-                    <span
-                      aria-hidden="true"
-                      className="mb-8 md:mb-11 px-2.5 py-1 rounded-full bg-[var(--card)] border border-[var(--border)] shadow-sm text-[10.5px] font-bold text-[var(--foreground)] whitespace-nowrap pointer-events-none"
-                    >
-                      Tap me →
-                    </span>
-                  )}
-                  <div
-                    className="pointer-events-auto"
-                    onPointerDown={() => setMascotTapped(true)}
-                    style={{
-                      WebkitMaskImage: 'linear-gradient(to bottom, black 58%, transparent 100%)',
-                      maskImage: 'linear-gradient(to bottom, black 58%, transparent 100%)',
-                    }}
-                  >
+            <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-end gap-3 pt-1">
+              <div className="cta w-full sm:w-auto">
+                <div className="hopper">
+                  <div className="bouncer">
                     <Mascot
                       directions="/mascots/fox-directions.webp"
                       reactions="/mascots/fox-reactions.webp"
-                      size={isDesktop ? 120 : 80}
+                      size={80}
                       label="Navobill fox"
-                      className="!w-[80px] !h-[80px] md:!w-[120px] md:!h-[120px] shrink-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
+                      className="shrink-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
                     />
                   </div>
                 </div>
@@ -128,7 +93,7 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
                 <button
                   type="button"
                   onClick={onOpenGenerator}
-                  className="btn-pill-dark relative z-10 w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-3 pl-6 pr-3 py-3 text-sm font-bold cursor-pointer group whitespace-nowrap"
+                  className="btn-pill-dark relative z-[1] w-full sm:w-auto min-h-[48px] inline-flex items-center justify-center gap-3 pl-6 pr-3 py-3.5 text-sm font-bold cursor-pointer group whitespace-nowrap"
                 >
                   <span>Create Free Invoice Now</span>
                   <span className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-white group-hover:bg-white group-hover:text-black transition-colors shrink-0">
