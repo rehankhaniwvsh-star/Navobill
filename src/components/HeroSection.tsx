@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { Mascot } from 'page-mascot';
 import { HeroData, BrandSettings } from '../types';
 import { ArrowRight, Check, Star, Sparkles, Zap, Shield, Search, Sliders, QrCode } from 'lucide-react';
 import BookmarkIcon from './icons/BookmarkIcon';
@@ -31,6 +32,15 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [aiAudited, setAiAudited] = useState(false);
   const [mascotMode, setMascotMode] = useState<MascotMode>('blob');
+  const [isDesktop, setIsDesktop] = useState<boolean>(true);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 768px)');
+    const sync = () => setIsDesktop(mq.matches);
+    sync();
+    mq.addEventListener('change', sync);
+    return () => mq.removeEventListener('change', sync);
+  }, []);
 
   const toggleStatus = () => {
     if (invoiceStatus === 'Paid') {
@@ -76,16 +86,27 @@ export const HeroSection: React.FC<HeroSectionProps> = ({
 
             {/* Action CTA Buttons */}
             <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 pt-1">
-              <button
-                type="button"
-                onClick={onOpenGenerator}
-                className="btn-pill-dark w-full sm:w-auto min-h-[46px] inline-flex items-center justify-center gap-3 pl-6 pr-3 py-3 text-sm font-bold cursor-pointer group"
-              >
-                <span>Create Free Invoice Now</span>
-                <span className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-white group-hover:bg-white group-hover:text-black transition-colors shrink-0">
-                  <ArrowRight className="w-3.5 h-3.5" />
-                </span>
-              </button>
+              <div className="flex items-center gap-3 sm:gap-4 w-full sm:w-auto min-w-0">
+                <button
+                  type="button"
+                  onClick={onOpenGenerator}
+                  className="btn-pill-dark flex-1 sm:flex-initial sm:w-auto min-w-0 min-h-[46px] inline-flex items-center justify-center gap-2 sm:gap-3 pl-4 sm:pl-6 pr-2.5 sm:pr-3 py-3 text-[13px] sm:text-sm font-bold cursor-pointer group whitespace-nowrap sm:shrink-0"
+                >
+                  <span className="sm:hidden">Create Free Invoice</span>
+                  <span className="hidden sm:inline">Create Free Invoice Now</span>
+                  <span className="w-6 h-6 rounded-full bg-white/20 flex items-center justify-center text-white group-hover:bg-white group-hover:text-black transition-colors shrink-0">
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </span>
+                </button>
+
+                <Mascot
+                  directions="/mascots/fox-directions.webp"
+                  reactions="/mascots/fox-reactions.webp"
+                  size={isDesktop ? 120 : 80}
+                  label="Navobill fox"
+                  className="!w-[80px] !h-[80px] md:!w-[120px] md:!h-[120px] shrink-0 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange-500"
+                />
+              </div>
 
               {isAuthenticated ? (
                 <button
